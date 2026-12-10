@@ -1354,7 +1354,7 @@ function renderOnb(){
 /* ---------- BOOT ---------- */
 (function(){const sa=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   function m(){let g=0;if(sa&&/iPhone|iPad/.test(navigator.userAgent)&&innerHeight<innerWidth===false){g=Math.round(screen.height-innerHeight);if(g<0||g>60)g=0}
-    document.documentElement.style.setProperty('--vgap',g+'px');if(sa&&/iPhone/.test(navigator.userAgent))document.documentElement.style.setProperty('--sat','max(env(safe-area-inset-top), 62px)')}
+    document.documentElement.style.setProperty('--vgap',g+'px');if(sa&&/iPhone/.test(navigator.userAgent))document.documentElement.style.setProperty('--sat','max(calc(env(safe-area-inset-top) + 10px), 70px)')}
   m();addEventListener('resize',m);addEventListener('orientationchange',()=>setTimeout(m,300));setTimeout(m,500)})();
 function boot(){
   const logged=!!S.user;
@@ -1362,7 +1362,7 @@ function boot(){
   if(logged){render(); if(!S.empresa.onboarded) startOnb();}
 }
 boot();reverificar();
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script>
 </body>
 </html>
