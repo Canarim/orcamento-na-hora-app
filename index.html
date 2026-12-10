@@ -26,6 +26,8 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{min-height:100dvh}
 body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
@@ -271,7 +273,7 @@ details.more>.grid{padding:0 14px 14px}
 
 
 /* ---------- ONBOARDING ---------- */
-#onb{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
+#onb{position:fixed;inset:0;height:100dvh;z-index:150;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ob-top{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 20px 22px}
 .ob-prog{display:flex;gap:6px;margin-bottom:18px}
 .ob-prog i{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.18)}
@@ -280,7 +282,7 @@ details.more>.grid{padding:0 14px 14px}
 .ob-top h2{font-size:24px;letter-spacing:-.03em;line-height:1.2;margin-top:6px}
 .ob-top p{color:#B7C2D3;margin-top:8px;line-height:1.5;font-size:14.5px}
 .ob-body{flex:1;padding:20px;max-width:560px;width:100%;margin:0 auto}
-.ob-foot{position:sticky;bottom:0;background:var(--bg);padding:12px 20px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;max-width:560px;width:100%;margin:0 auto}
+.ob-foot{position:sticky;bottom:0;margin-top:auto;z-index:2;background:var(--bg);padding:12px 20px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;max-width:560px;width:100%;margin:0 auto}
 .ob-foot .btn{flex:1;min-width:0;height:auto;min-height:52px;font-size:16px;white-space:normal;line-height:1.2;padding:8px 14px}
 .trades{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .trade{min-width:0;overflow-wrap:anywhere;background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:8px;font-weight:700;font-size:15px;transition:.15s}
@@ -318,7 +320,7 @@ details.more>.grid{padding:0 14px 14px}
 .mob-bg{display:none}
 .tabbar,.back{display:none}
 .sheet-bg{position:fixed;inset:0;background:rgba(10,18,30,.5);z-index:120;display:flex;align-items:flex-end;animation:fade .2s}
-.sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:8px 14px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .25s ease-out}
+.sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:8px 14px calc(18px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto;overscroll-behavior:contain;animation:up .25s ease-out}
 .sheet .grab{width:40px;height:5px;border-radius:5px;background:#D5DAE2;margin:4px auto 12px}
 .sheet .sec{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;padding:12px 6px 6px}
 .sheet a{display:flex;align-items:center;gap:14px;padding:13px 8px;border-radius:12px;font-weight:600;cursor:pointer}
@@ -339,17 +341,17 @@ details.more>.grid{padding:0 14px 14px}
   .topbar .btn-primary{height:36px}
   .editing .back{display:grid;width:38px;height:38px;border-radius:10px;place-items:center;color:#fff;margin-left:-8px}
   .back svg{width:22px;height:22px}
-  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(15,27,45,.06)}
-  .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:#8792A6;padding:4px 0}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--line);height:calc(56px + max(env(safe-area-inset-bottom) - 10px,0px));padding:0 4px max(env(safe-area-inset-bottom) - 10px,0px);box-sizing:border-box;transform:translateZ(0);box-shadow:0 -4px 20px rgba(15,27,45,.06)}
+  .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;font-size:10.5px;line-height:1;font-weight:600;color:#8792A6;padding:0}
   .tabbar button svg{width:23px;height:23px}
   .tabbar button.on{color:var(--orange)}
-  .tabbar .fab{position:relative;top:-18px}
-  .tabbar .fab span{width:58px;height:58px;border-radius:18px;background:var(--orange);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(242,106,27,.4);border:4px solid #fff}
+  .tabbar .fab{position:relative;top:-14px}
+  .tabbar .fab span{width:54px;height:54px;border-radius:18px;background:var(--orange);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(242,106,27,.4);border:4px solid #fff}
   .tabbar .fab svg{width:26px;height:26px}
   .editing .tabbar{display:none}
   .hero{border-radius:0 0 22px 22px;margin:-16px -14px 18px;padding:6px 18px 22px}
   .hero::after{display:none}
-  .content{padding:16px 14px calc(100px + env(safe-area-inset-bottom))}
+  .content{padding:16px 14px calc(84px + env(safe-area-inset-bottom))}
   .card{border-radius:16px}
   .stat .v{font-size:20px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -366,7 +368,7 @@ details.more>.grid{padding:0 14px 14px}
   .sticky-bar .btn{flex:1;min-width:0;padding:0 10px;white-space:normal;line-height:1.15;height:auto;min-height:46px}
   .sticky-bar .btn:first-child:has(svg:only-child){flex:0 0 46px}
   .modal-bg{padding:0}
-  .modal{border-radius:0;min-height:100%}
+  .modal{border-radius:0;min-height:100dvh}
   .modal-top{border-radius:0}
   .modal-top .btn{flex:1}
   .doc-wrap{padding:12px}
@@ -878,15 +880,31 @@ function openPreview(id){
       <button class="chip ${o.status==='no'?'on no':''}" onclick="setStatus('${id}','no')">✕ Recusado</button></div>
     <div class="doc-wrap"><div id="docScale">${docHtml(o)}</div></div></div></div>`;
   fitDoc();
+  if(window.html2pdf)setTimeout(()=>prepararPdf(o),400);
 }
 function fitDoc(){const w=$('docScale');if(!w)return;const avail=w.parentElement.clientWidth-24;const s=Math.min(1,avail/794);w.style.transform=`scale(${s})`;w.style.transformOrigin='top left';w.style.width='794px';w.style.height=(w.firstElementChild.offsetHeight*s)+'px'}
 window.addEventListener('resize',fitDoc);
 function setStatus(id,st){const o=S.orcamentos.find(x=>x.id===id);o.status=o.status===st?'sent':st;if(D&&D.id===id)D.status=o.status;save();openPreview(id);toast(o.status==='ok'?'Marcado como aceite':o.status==='no'?'Marcado como recusado':'Estado limpo')}
 function closeModal(){$('modalRoot').innerHTML='';render()}
-async function pdfBlob(o){
-  const el=document.createElement('div');el.innerHTML=docHtml(o);
-  return await html2pdf().set({margin:0,filename:o.numero+'.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']}}).from(el.firstElementChild).outputPdf('blob');
+/* O PDF e desenhado DENTRO da pagina: o Safari do iPhone devolve branco se o elemento estiver solto. */
+async function pdfDeHtml(html,nome){
+  const host=document.createElement('div');
+  host.style.cssText='position:fixed;left:0;top:0;width:794px;z-index:-1;pointer-events:none;background:#fff';
+  host.innerHTML=html;document.body.appendChild(host);
+  try{
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    await Promise.all([...host.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+    await new Promise(r=>setTimeout(r,60));
+    const el=host.firstElementChild;
+    return await html2pdf().set({margin:0,filename:(nome||'orcamento')+'.pdf',image:{type:'jpeg',quality:.95},
+      html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:794,x:0,y:0},
+      jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']},pagebreak:{mode:['css','legacy']}}).from(el).outputPdf('blob');
+  }finally{host.remove()}
 }
+const _pdfCache={};
+function chavePdf(o){return o.id+':'+JSON.stringify([o,S.empresa])}
+function prepararPdf(o){const k=chavePdf(o);if(!_pdfCache[k]){for(const x in _pdfCache)if(x.startsWith(o.id+':'))delete _pdfCache[x];_pdfCache[k]={p:pdfDeHtml(docHtml(o),o.numero).then(b=>(_pdfCache[k].b=b,b))}}return _pdfCache[k]}
+async function pdfBlob(o){return prepararPdf(o).p}
 async function baixarPDF(id){
   const o=S.orcamentos.find(x=>x.id===id); if(o.status==='draft'){o.status='sent';save()}
   if(!window.html2pdf){$('printArea').innerHTML=docHtml(o);window.print();return}
@@ -898,7 +916,7 @@ async function enviarWA(id){
   const msg=`Olá ${o.cliente.nome||''}, segue o orçamento ${o.numero} para ${o.obra||'a obra'}: total ${eur(t.total)}. Qualquer dúvida estou ao dispor.\n${S.empresa.nome||''}`;
   // No telemóvel: partilha o PDF diretamente (Web Share API)
   if(window.html2pdf&&navigator.canShare){
-    try{const b=await pdfBlob(o);const f=new File([b],o.numero+'.pdf',{type:'application/pdf'});
+    try{const c=prepararPdf(o);if(!c.b)toast('A preparar o PDF…');const b=c.b||await c.p;const f=new File([b],o.numero+'.pdf',{type:'application/pdf'});
       if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});return}}catch(e){if(e.name==='AbortError')return}
   }
   const tel=(o.cliente.tel||'').replace(/\D/g,''); const n=tel.length===9?'351'+tel:tel;
@@ -987,10 +1005,9 @@ const noQuotes=t=>`<div class="card"><div class="empty"><svg><use href="#i-doc"/
 function docHead(title,num,sub){const e=S.empresa;return `<div class="d-top"><div>${e.logo?`<img class="d-logo" src="${e.logo}">`:''}<div class="d-co">${esc(e.nome||'A tua empresa')}</div>
   <div class="d-co-s">${[e.nif&&'NIF '+esc(e.nif),e.alvara&&'Alvará/Certificado '+esc(e.alvara)].filter(Boolean).join(' · ')}<br>${esc(e.morada)}<br>${[esc(e.telefone),esc(e.email)].filter(Boolean).join(' · ')}</div></div>
   <div class="d-title"><div class="t">${title}</div><div class="n">${num}</div><div class="s">${sub}</div></div></div>`}
-async function pdfFromHtml(html){const el=document.createElement('div');el.innerHTML=html;
-  return await html2pdf().set({margin:0,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']},pagebreak:{mode:['css','legacy']}}).from(el.firstElementChild).outputPdf('blob')}
+async function pdfFromHtml(html){return pdfDeHtml(html,'documento')}
 function openDoc(html,name,msg,tel){
-  window._doc={html,name,msg,tel};
+  window._doc={html,name,msg,tel};const D0=window._doc;
   $('modalRoot').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
     <div class="modal-top"><h3>${esc(name)}</h3>
       <button class="btn btn-sm btn-ghost" onclick="docPDF()"><svg><use href="#i-down"/></svg>PDF</button>
@@ -998,11 +1015,12 @@ function openDoc(html,name,msg,tel){
       <button class="icon-btn" onclick="closeModal()"><svg><use href="#i-x"/></svg></button></div>
     <div class="doc-wrap"><div id="docScale">${html}</div></div></div></div>`;
   fitDoc();
+  if(window.html2pdf)setTimeout(()=>{if(window._doc===D0&&!D0.p)D0.p=pdfFromHtml(html).then(b=>(D0.b=b,b))},400);
 }
 async function docPDF(){const d=window._doc;if(!window.html2pdf){$('printArea').innerHTML=d.html;window.print();return}
-  toast('A gerar PDF…');const b=await pdfFromHtml(d.html);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=d.name+'.pdf';a.click()}
+  toast('A gerar PDF…');const b=d.b||await (d.p||(d.p=pdfFromHtml(d.html)));const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=d.name+'.pdf';a.click()}
 async function docWA(){const d=window._doc;
-  if(window.html2pdf&&navigator.canShare){try{const b=await pdfFromHtml(d.html);const f=new File([b],d.name+'.pdf',{type:'application/pdf'});
+  if(window.html2pdf&&navigator.canShare){try{if(!d.b)toast('A preparar o PDF…');const b=d.b||await (d.p||(d.p=pdfFromHtml(d.html)));const f=new File([b],d.name+'.pdf',{type:'application/pdf'});
     if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:d.msg});return}}catch(e){if(e.name==='AbortError')return}}
   const tel=(d.tel||'').replace(/\D/g,'');const n=tel.length===9?'351'+tel:tel;
   window.open(`https://wa.me/${n}?text=${encodeURIComponent(d.msg)}`,'_blank');docPDF()}
