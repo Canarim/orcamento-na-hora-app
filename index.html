@@ -333,6 +333,11 @@ details.more>.grid{padding:0 14px 14px}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media (max-width:900px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  #app{height:100dvh}
+  .main{height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+  #login{height:100dvh;overflow-y:auto;overscroll-behavior:none}
+  .modal-bg,.sheet,#onb{overscroll-behavior:none}
   body{background:var(--bg);overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;user-select:none}
   input,textarea,select{user-select:text;font-size:16px!important}
   .sidebar{display:none}
@@ -1188,7 +1193,7 @@ function matPrice(desc){const m=S.catalogo.find(c=>c.desc===desc);return m?m.pre
 function addLines(lines,novo,tipo){
   if(novo||!D||!D.itens){D=newDraft();editId=null}
   lines.forEach(l=>D.itens.push({tipo:tipo||l.tipo||'mat',of:D.oficio,desc:l.desc,qtd:FMT.qty(String(l.qtd)),un:l.un,preco:l.preco!=null&&l.preco!==''?l.preco:matPrice(l.desc)}));
-  const id=D._new?null:D.id;route='novo';editId=id;render();window.scrollTo(0,0);
+  const id=D._new?null:D.id;route='novo';editId=id;render();window.scrollTo(0,0);document.querySelector('.main')?.scrollTo(0,0);
   toast(`${lines.length} linha${lines.length>1?'s':''} no orçamento. Põe os preços e guarda.`);
 }
 function calcAdd(novo){const r=calcCur();if(r)addLines(r.lines,novo,'mat')}
@@ -1353,6 +1358,7 @@ function renderOnb(){
 }
 
 /* ---------- BOOT ---------- */
+{const _go=go;go=function(r,...x){const mudou=r!==route;const v=_go(r,...x);if(mudou)document.querySelector('.main')?.scrollTo(0,0);return v}}
 /* Acessibilidade: dá nome a botões só com ícone e a campos sem etiqueta (leitores de ecrã). */
 const A11Y_ICON={'i-trash':'Apagar','i-x':'Fechar','i-plus':'Adicionar','i-down':'Descarregar PDF','i-backarrow':'Voltar','i-doc':'Abrir orçamento','i-wa':'Enviar pelo WhatsApp','i-mic':'Ditar por voz','i-eye':'Ver','i-check':'Confirmar','i-copy':'Duplicar','i-edit':'Editar','i-pen':'Editar','i-out':'Sair','i-gear':'Definições','i-users':'Clientes','i-lock':'Bloqueado'};
 function a11y(root){
