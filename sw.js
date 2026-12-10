@@ -1,5 +1,5 @@
 // Cache simples para o app abrir sem internet (na obra).
-const C = 'onh-v8';
+const C = 'onh-v9';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo.svg', './favicon-32.png',
   'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });

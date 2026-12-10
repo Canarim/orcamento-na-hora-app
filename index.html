@@ -1362,7 +1362,19 @@ function boot(){
   if(logged){render(); if(!S.empresa.onboarded) startOnb();}
 }
 boot();reverificar();
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+/* Atualização automática: procura versão nova ao abrir e ao voltar à app; aplica sozinha.
+   Se estiver a meio de um orçamento, espera até sair do editor ou a app ir para segundo plano. */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  const tinhaSW=!!navigator.serviceWorker.controller;let pendente=false,feito=false;
+  const aplicar=()=>{if(feito)return;if(document.querySelector('.editing')&&document.visibilityState==='visible'){pendente=true;return}feito=true;location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinhaSW)aplicar()});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const ver=()=>reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ver();else if(pendente)aplicar()});
+    addEventListener('focus',ver);setInterval(ver,30*60*1000);
+    setInterval(()=>{if(pendente&&!document.querySelector('.editing'))aplicar()},2000);
+  }).catch(()=>{});
+}
 </script>
 </body>
 </html>
