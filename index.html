@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0F1B2D">
 <title>Orçamento na Hora</title>
 <link rel="manifest" href="manifest.json">
@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Orçamentos">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1354,7 +1354,7 @@ function renderOnb(){
 /* ---------- BOOT ---------- */
 (function(){const sa=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   function m(){let g=0;if(sa&&/iPhone|iPad/.test(navigator.userAgent)&&innerHeight<innerWidth===false){g=Math.round(screen.height-innerHeight);if(g<0||g>60)g=0}
-    document.documentElement.style.setProperty('--vgap',g+'px');if(sa&&/iPhone/.test(navigator.userAgent))document.documentElement.style.setProperty('--sat','max(calc(env(safe-area-inset-top) + 10px), 70px)')}
+    document.documentElement.style.setProperty('--vgap',g+'px')}
   m();addEventListener('resize',m);addEventListener('orientationchange',()=>setTimeout(m,300));setTimeout(m,500)})();
 function boot(){
   const logged=!!S.user;
