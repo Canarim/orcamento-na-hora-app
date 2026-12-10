@@ -978,7 +978,7 @@ function comprar(id){
 /* =========================================================
    MÓDULOS (bump / upsell) — tudo corre no telemóvel, sem custos
    ========================================================= */
-const CHECKOUT={contratos:'',medicao:'',calculadoras:'',voz:''}; // links Hotmart de cada módulo
+const CHECKOUT={contratos:'https://pay.hotmart.com/Q108892374M',medicao:'https://pay.hotmart.com/U108892597U',calculadoras:'https://pay.hotmart.com/E108892500W',voz:'https://pay.hotmart.com/D108892648H'}; // links Hotmart de cada módulo
 const MODS={contratos:vContratos,medicao:vMedicao,calculadoras:vCalc,voz:vVoz};
 const qLabel=o=>`${o.numero} · ${o.cliente.nome||'Sem cliente'} · ${eur(totalsOf(o).total)}`;
 const qSorted=()=>S.orcamentos.filter(o=>o.itens.length).slice().sort((a,b)=>(b.status==='ok')-(a.status==='ok')||b.data-a.data);
