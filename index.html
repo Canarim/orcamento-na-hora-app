@@ -21,7 +21,7 @@
   --navy:#0F1B2D;--navy-2:#16263D;--navy-3:#22354F;
   --orange:#F26A1B;--orange-d:#B8490A;--orange-b:#C2500C;--orange-l:#FFF1E8;
   --bg:#F3F5F8;--card:#FFFFFF;--line:#E3E7ED;--text:#121A26;--muted:#64708A;
-  --ok:#14915F;--ok-l:#E6F6EF;--warn:#B7791F;--warn-l:#FDF4E3;--bad:#C2362B;--bad-l:#FCEBEA;
+  --ok:#0B6E45;--ok-l:#E6F6EF;--warn:#B7791F;--warn-l:#FDF4E3;--bad:#C2362B;--bad-l:#FCEBEA;
   --r:14px;--sh:0 1px 2px rgba(15,27,45,.06),0 4px 16px rgba(15,27,45,.06);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -83,7 +83,7 @@ button{cursor:pointer;border:0;background:none}
 .btn-dark{background:var(--navy);color:#fff}
 .btn-ghost{background:var(--card);border:1px solid var(--line)}
 .btn-ghost:hover{border-color:#C5CDD9}
-.btn-wa{background:#1FAF55;color:#fff}
+.btn-wa{background:#12793F;color:#fff}
 .btn-block{width:100%}
 .btn-sm{height:36px;padding:0 12px;font-size:13.5px;border-radius:9px}
 .icon-btn{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
@@ -1357,7 +1357,7 @@ function renderOnb(){
 const A11Y_ICON={'i-trash':'Apagar','i-x':'Fechar','i-plus':'Adicionar','i-down':'Descarregar PDF','i-backarrow':'Voltar','i-doc':'Abrir orçamento','i-wa':'Enviar pelo WhatsApp','i-mic':'Ditar por voz','i-eye':'Ver','i-check':'Confirmar','i-copy':'Duplicar','i-edit':'Editar','i-pen':'Editar','i-out':'Sair','i-gear':'Definições','i-users':'Clientes','i-lock':'Bloqueado'};
 function a11y(root){
   root.querySelectorAll('button,a[onclick]').forEach(b=>{if(b.getAttribute('aria-label')||b.textContent.trim())return;const u=b.querySelector('use');const k=u&&(u.getAttribute('href')||'').slice(1);b.setAttribute('aria-label',b.title||A11Y_ICON[k]||'Botão')});
-  root.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea').forEach(f=>{if(f.getAttribute('aria-label')||f.labels&&f.labels.length)return;
+  root.querySelectorAll('input[type=file]:not([aria-label])').forEach(f=>f.setAttribute('aria-label','Escolher imagem do logótipo'));root.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea').forEach(f=>{if(f.getAttribute('aria-label')||f.labels&&f.labels.length)return;
     let t=f.placeholder;if(!t){const l=f.closest('.field,label,div')?.querySelector('label,.lbl');t=l&&l.textContent.trim()}
     if(!t&&f.tagName==='SELECT')t=/un/.test(f.getAttribute('onchange')||'')?'Unidade':'Opção';if(!t)t=f.type==='email'?'E-mail':'Campo';f.setAttribute('aria-label',t)});
 }
