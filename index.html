@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F1B2D">
+<title>Orçamento na Hora</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Orçamentos">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+<style>
+:root{
+  --navy:#0F1B2D;--navy-2:#16263D;--navy-3:#22354F;
+  --orange:#F26A1B;--orange-d:#D9560B;--orange-l:#FFF1E8;
+  --bg:#F3F5F8;--card:#FFFFFF;--line:#E3E7ED;--text:#121A26;--muted:#64708A;
+  --ok:#14915F;--ok-l:#E6F6EF;--warn:#B7791F;--warn-l:#FDF4E3;--bad:#C2362B;--bad-l:#FCEBEA;
+  --r:14px;--sh:0 1px 2px rgba(15,27,45,.06),0 4px 16px rgba(15,27,45,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hidden{display:none!important}
+
+/* ---------- LOGIN ---------- */
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:calc(32px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));
+  background:radial-gradient(900px 500px at 50% -10%,#24406a 0,transparent 65%),var(--navy);color:#fff}
+.login-box{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.login-head{display:flex;flex-direction:column;align-items:center;margin-bottom:52px}
+.login-logo{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 32px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.1);margin-bottom:22px}
+.login-head h1{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.login-head p{color:#AEBBD0;font-size:15.5px;line-height:1.5;margin-top:10px}
+.login-form{width:100%;text-align:left}
+.login-form label{font-size:13px;font-weight:600;color:#C5CFDE;display:block;margin-bottom:8px}
+.login-form input{width:100%;height:54px;border-radius:14px;border:1px solid #2E4566;background:#12223A;color:#fff;padding:0 16px;outline:none;font-size:16px;transition:.15s}
+.login-form input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(242,106,27,.2)}
+.login-err{color:#FF9B8A;font-size:13px;min-height:20px;margin:8px 2px 6px}
+.login-form .btn{height:54px;font-size:16px;border-radius:14px}
+.login-foot{margin-top:28px;font-size:13px;color:#7F8DA4;line-height:1.5}
+
+/* ---------- LAYOUT ---------- */
+#app{display:flex;min-height:100%}
+.sidebar{width:260px;flex:none;background:var(--navy);color:#D6DEEA;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sidebar .brand{padding:22px 20px;color:#fff;font-size:17px}
+.nav{flex:1;overflow:auto;padding:6px 12px}
+.nav-sec{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#6F7F99;padding:16px 10px 8px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:#C9D3E2;text-decoration:none;font-weight:500;font-size:14.5px;cursor:pointer;position:relative}
+.nav a:hover{background:var(--navy-2);color:#fff}
+.nav a.active{background:var(--navy-3);color:#fff}
+.nav a.active::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--orange)}
+.nav svg{width:19px;height:19px;flex:none;opacity:.9}
+.nav .lock{margin-left:auto;font-size:10.5px;font-weight:700;background:rgba(242,106,27,.16);color:#FF9A5C;padding:3px 7px;border-radius:20px;display:flex;align-items:center;gap:4px}
+.nav .lock svg{width:11px;height:11px}
+.side-user{padding:14px 16px;border-top:1px solid #1E3048;display:flex;align-items:center;gap:10px;font-size:13px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--navy-3);display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.side-user .em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:#AEB9CB}
+.side-user button{color:#7F8DA4;font-size:12px}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:62px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 24px;position:sticky;top:0;z-index:20}
+.topbar h2{font-size:18px;letter-spacing:-.02em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.burger{display:none;width:40px;height:40px;border-radius:10px;place-items:center}
+.burger svg{width:22px;height:22px}
+.content{padding:24px;max-width:1080px;width:100%;margin:0 auto}
+
+/* ---------- COMPONENTS ---------- */
+.btn{height:44px;padding:0 18px;border-radius:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:.15s}
+.btn svg{width:18px;height:18px}
+.btn-primary{background:var(--orange);color:#fff}
+.btn-primary:hover{background:var(--orange-d)}
+.btn-dark{background:var(--navy);color:#fff}
+.btn-ghost{background:var(--card);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:#C5CDD9}
+.btn-wa{background:#1FAF55;color:#fff}
+.btn-block{width:100%}
+.btn-sm{height:36px;padding:0 12px;font-size:13.5px;border-radius:9px}
+.icon-btn{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:hover{background:var(--bg);color:var(--bad)}
+.icon-btn svg{width:18px;height:18px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.card-h{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.card-h h3{font-size:15.5px;flex:1}
+.card-b{padding:18px}
+.step{width:24px;height:24px;border-radius:50%;background:var(--orange-l);color:var(--orange-d);font-weight:700;font-size:12.5px;display:grid;place-items:center;flex:none}
+
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;outline:none;transition:.15s}
+.field textarea{height:auto;min-height:80px;padding:10px 12px;resize:vertical;line-height:1.45}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(242,106,27,.12)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.stat{padding:16px 18px}
+.stat .k{font-size:12.5px;color:var(--muted);font-weight:500}
+.stat .v{font-size:24px;font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.stat.hl{background:var(--navy);color:#fff;border-color:var(--navy)}
+.stat.hl .k{color:#9FB0C8}
+
+.hero{background:linear-gradient(120deg,var(--navy) 0,#1C3254 100%);color:#fff;border-radius:var(--r);padding:24px;display:flex;align-items:center;gap:20px;margin-bottom:20px;overflow:hidden;position:relative}
+.hero h3{font-size:21px;letter-spacing:-.02em;margin-bottom:6px}
+.hero p{color:#B7C2D3;font-size:14px;line-height:1.5}
+.hero .btn{margin-left:auto}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(242,106,27,.14)}
+
+.list{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:#FAFBFC}
+.row .t{font-weight:600}
+.row .s{font-size:13px;color:var(--muted);margin-top:2px}
+.row .amt{margin-left:auto;font-weight:700;text-align:right;white-space:nowrap}
+.badge{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:20px;white-space:nowrap}
+.b-draft{background:#EEF1F5;color:#56627A}.b-sent{background:#E7F0FD;color:#2463C9}
+.b-ok{background:var(--ok-l);color:var(--ok)}.b-no{background:var(--bad-l);color:var(--bad)}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty svg{width:42px;height:42px;opacity:.4;margin-bottom:10px}
+
+/* items */
+.items-head{display:grid;grid-template-columns:1fr 80px 80px 110px 110px 36px;gap:10px;font-size:12px;font-weight:600;color:var(--muted);padding:0 0 8px}
+.item{display:grid;grid-template-columns:1fr 80px 80px 110px 110px 36px;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.item input,.item select{min-width:0;height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px;width:100%;outline:none;background:#fff}
+.item input:focus,.item select:focus{border-color:var(--orange)}
+.item .tot{font-weight:700;text-align:right;padding-right:4px}
+.item .tag{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.add-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 13px;border-radius:30px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:500}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+.totals{display:flex;flex-direction:column;gap:10px}
+.totals .l{display:flex;justify-content:space-between;font-size:14.5px}
+.totals .l span:first-child{color:var(--muted)}
+.totals .grand{border-top:1px solid var(--line);padding-top:12px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.totals .grand span:first-child{color:var(--text)}
+
+.sticky-bar{position:sticky;bottom:0;background:rgba(243,245,248,.92);backdrop-filter:blur(8px);padding:14px 0;display:flex;gap:10px;justify-content:flex-end;margin-top:20px;border-top:1px solid var(--line);z-index:10}
+
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.tool{text-align:left;padding:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;transition:.15s}
+.tool:active{transform:scale(.98)}
+.tool .ti{width:40px;height:40px;border-radius:11px;background:var(--orange-l);color:var(--orange);display:grid;place-items:center;margin-bottom:4px}
+.tool .ti svg{width:21px;height:21px}
+.tool .tn{font-weight:700;font-size:14.5px;line-height:1.25}
+.tool .td{font-size:12.5px;color:var(--muted);line-height:1.4;flex:1}
+.tool .tb{margin-top:6px;font-size:12px;font-weight:700;color:#fff;background:var(--navy);padding:6px 10px;border-radius:8px;display:flex;gap:5px;align-items:center}
+.tool .tb svg{width:12px;height:12px}
+.tool .tb.ok{background:var(--ok-l);color:var(--ok)}
+@media (max-width:900px){.tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.tool,.stat{min-width:0;overflow-wrap:anywhere}
+details.more{border:1.5px solid var(--line);border-radius:14px;background:#fff}
+details.more[open]{border-color:var(--orange)}
+details.more summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:38px 1fr 24px;gap:12px;align-items:center;padding:12px 14px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary .mi{width:38px;height:38px;border-radius:10px;background:var(--orange-l);color:var(--orange);display:grid;place-items:center}
+details.more summary .mi svg{width:20px;height:20px}
+details.more summary b{display:block;font-size:15px}
+details.more summary small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px}
+details.more summary .ch{width:24px;height:24px;color:var(--muted);transition:transform .2s}
+details.more[open] summary .ch{transform:rotate(180deg);color:var(--orange)}
+details.more>.grid{padding:0 14px 14px}
+.qtrade{display:flex;align-items:center;gap:6px}.qtrade svg{width:15px;height:15px;color:var(--orange)}
+.warn-bar{background:#FFF4E8;color:#8A4B12;padding:10px 16px;font-size:13.5px;border-bottom:1px solid #F7D9BE}
+.warn-bar a{font-weight:700;text-decoration:underline;cursor:pointer}
+.status-bar{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:13.5px;flex-wrap:wrap}
+.status-bar span{color:var(--muted);flex:1}
+.chip.on.ok{background:var(--ok);border-color:var(--ok)}.chip.on.no{background:var(--bad);border-color:var(--bad)}
+/* sufixos dos campos */
+.sfx{position:relative;display:block;min-width:0}
+.sfx::after{content:attr(data-s);position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;font-weight:600;pointer-events:none}
+.sfx input{padding-right:var(--sp,28px)!important;text-align:right}
+.ob-prices .pr .sfx input{width:110px}
+.cond-box{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.cond-box .h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.cond-box .h button{color:var(--orange-d);font-weight:700;font-size:13px;text-transform:none;letter-spacing:0;padding:4px 0}
+.cond-box .t{line-height:1.5;color:var(--text)}
+.cond-box .v{margin-top:6px;color:var(--muted);font-size:12.5px}
+.period{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.period .pa{width:38px;height:38px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--navy);flex:none}
+.period .pa svg{width:18px;height:18px}
+.period .pa:disabled{opacity:.35;cursor:default}
+.period .pl{flex:1;text-align:center;font-weight:700;font-size:15.5px}
+.period .chip{flex:none}
+/* módulos */
+.d-legal{line-height:1.65;color:#2A3446;font-size:12.5px}
+.d-legal p{margin:10px 0}.d-legal h4{font-size:12px;margin:16px 0 2px;color:var(--navy);text-transform:uppercase;letter-spacing:.04em}
+.ad-row{display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:8px;align-items:center}
+.md-row{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.md-row .sfx input{width:100%;min-width:0;box-sizing:border-box}
+.ad-row .sfx input{width:100%;min-width:0;box-sizing:border-box}
+.md-row .d b{display:block;font-size:14px;overflow-wrap:anywhere}.md-row .d small{color:var(--muted);font-size:12.5px}
+.calc-res{padding:20px;text-align:center}
+.cr-big{font-size:34px;font-weight:800;letter-spacing:-.03em;color:var(--navy)}
+.cr-sub{color:var(--muted);margin-top:4px;line-height:1.5}
+.cr-empty{color:var(--muted)}
+.cr-act{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.cr-act .btn{flex:1 1 100%;white-space:normal;min-height:46px;height:auto;padding-top:8px;padding-bottom:8px}
+#view .grid{grid-template-columns:minmax(0,1fr)}
+#view .grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:340px){#view .grid.g2{grid-template-columns:minmax(0,1fr)}}
+#view .chips{flex-wrap:wrap;min-width:0}
+#vozTxt{width:100%;min-width:0;box-sizing:border-box}
+.voz-tip{display:flex;gap:12px;align-items:flex-start;background:var(--orange-l);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.voz-tip svg{width:22px;height:22px;color:var(--orange);flex:none;margin-top:2px}
+.voz-ex{font-size:13px;color:var(--muted);line-height:1.5}
+#vozMic.rec{border-color:var(--bad);color:var(--bad)}
+.ticon{width:16px;height:16px}
+.bk-bar{display:flex;gap:10px;align-items:center;background:#FFF8E6;border:1px solid #F5DFA8;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:14px}
+.bk-bar a{color:var(--orange-d);font-weight:700;cursor:pointer;margin-left:auto;white-space:nowrap}
+/* locked */
+.locked{text-align:center;padding:44px 24px;max-width:520px;margin:20px auto}
+.locked .ic{width:64px;height:64px;border-radius:18px;background:var(--orange-l);color:var(--orange);display:grid;place-items:center;margin:0 auto 18px}
+.locked .ic svg{width:30px;height:30px}
+.locked h3{font-size:22px;letter-spacing:-.02em;margin-bottom:10px}
+.locked p{color:var(--muted);line-height:1.55;margin-bottom:18px}
+.locked ul{text-align:left;list-style:none;margin:0 auto 24px;display:inline-flex;flex-direction:column;gap:9px}
+.locked li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px}
+.locked li svg{width:18px;height:18px;color:var(--ok);flex:none;margin-top:1px}
+.price{font-size:13px;color:var(--muted);margin-top:12px}
+
+/* toast & modal */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:500;opacity:0;transition:.25s;z-index:200;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-bg{position:fixed;inset:0;background:rgba(10,18,30,.55);z-index:100;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px}
+.modal{background:#E9ECF1;border-radius:16px;width:100%;max-width:860px}
+.modal-top{display:flex;gap:10px;align-items:center;padding:14px 16px;background:#fff;border-radius:16px 16px 0 0;border-bottom:1px solid var(--line);position:sticky;top:0;flex-wrap:wrap}
+.modal-top h3{flex:1;font-size:15px;white-space:nowrap}
+@media (max-width:900px){.modal-top h3{flex-basis:100%;order:-1}}
+.doc-wrap{padding:20px;overflow:hidden}
+
+/* ---------- PDF DOC ---------- */
+.doc{background:#fff;width:794px;min-height:1123px;margin:0 auto;padding:56px 56px 40px;color:#1A2230;font-size:12.5px;box-shadow:0 4px 24px rgba(0,0,0,.1)}
+.doc .d-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:22px;border-bottom:3px solid var(--navy)}
+.doc .d-co{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--navy)}
+.doc .d-co-s{color:#5B6578;margin-top:6px;line-height:1.55}
+.doc .d-logo{max-width:140px;max-height:64px;margin-bottom:8px}
+.doc .d-title{text-align:right}
+.doc .d-title .t{font-size:26px;font-weight:800;letter-spacing:.04em;color:var(--orange)}
+.doc .d-title .n{font-weight:700;margin-top:4px}
+.doc .d-title .s{color:#5B6578;margin-top:4px;line-height:1.55}
+.doc .d-boxes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+.doc .d-box{background:#F5F7FA;border-radius:10px;padding:14px 16px;line-height:1.6}
+.doc .d-box .h{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#7A8497;margin-bottom:4px}
+.doc .d-box .b{font-weight:700;font-size:13.5px}
+.doc table{width:100%;border-collapse:collapse;margin-top:6px}
+.doc th{background:var(--navy);color:#fff;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;padding:9px 10px;text-align:left}
+.doc th.r,.doc td.r{text-align:right}
+.doc td{padding:10px;border-bottom:1px solid #E6E9EE;vertical-align:top}
+.doc tr.grp td{background:#FFF4EC;font-weight:700;color:var(--orange-d);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:7px 10px}
+.doc .d-sum{display:flex;justify-content:flex-end;margin-top:18px}
+.doc .d-sum table{width:300px}
+.doc .d-sum td{border:0;padding:6px 10px}
+.doc .d-sum .g td{background:var(--navy);color:#fff;font-size:15px;font-weight:800;padding:12px 10px}
+.doc .d-note{margin-top:22px;line-height:1.6;color:#3A4456}
+.doc .d-note .h{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#7A8497;margin-bottom:4px}
+.doc .d-sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:50px}
+.doc .d-sign div{border-top:1px solid #9AA3B2;padding-top:6px;text-align:center;color:#5B6578;font-size:11.5px}
+.doc .d-foot{margin-top:30px;padding-top:12px;border-top:1px solid #E6E9EE;color:#8A93A3;font-size:10.5px;text-align:center}
+
+
+/* ---------- ONBOARDING ---------- */
+#onb{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
+.ob-top{background:var(--navy);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 20px 22px}
+.ob-prog{display:flex;gap:6px;margin-bottom:18px}
+.ob-prog i{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.18)}
+.ob-prog i.on{background:var(--orange)}
+.ob-top .k{font-size:12.5px;color:#9FB0C8;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.ob-top h2{font-size:24px;letter-spacing:-.03em;line-height:1.2;margin-top:6px}
+.ob-top p{color:#B7C2D3;margin-top:8px;line-height:1.5;font-size:14.5px}
+.ob-body{flex:1;padding:20px;max-width:560px;width:100%;margin:0 auto}
+.ob-foot{position:sticky;bottom:0;background:var(--bg);padding:12px 20px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;max-width:560px;width:100%;margin:0 auto}
+.ob-foot .btn{flex:1;min-width:0;height:auto;min-height:52px;font-size:16px;white-space:normal;line-height:1.2;padding:8px 14px}
+.trades{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.trade{min-width:0;overflow-wrap:anywhere;background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:8px;font-weight:700;font-size:15px;transition:.15s}
+.trade .em{width:44px;height:44px;border-radius:12px;background:var(--bg);color:var(--navy);display:grid;place-items:center}
+.trade .em svg{width:24px;height:24px}
+.trade.on .em{background:var(--orange);color:#fff}
+.chip .ticon{width:15px;height:15px;vertical-align:-3px;margin-right:6px}
+.trade.on{border-color:var(--orange);background:var(--orange-l);box-shadow:0 0 0 3px rgba(242,106,27,.15)}
+.ob-tr{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 2px 8px}
+.ob-tr:first-child{margin-top:0}
+.ob-tr svg{width:16px;height:16px;color:var(--orange)}
+.trade{position:relative}
+.trade .tick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center}
+.trade .tick svg{width:13px;height:13px}
+.ob-prices .pr{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.ob-prices .pr .d{flex:1;font-weight:600;font-size:14.5px;line-height:1.3}
+.ob-prices .pr .d small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.ob-prices .pr input{width:96px;height:44px;border:1px solid var(--line);border-radius:10px;text-align:right;padding:0 10px;font-weight:700;outline:none}
+.ob-prices .pr input:focus{border-color:var(--orange)}
+.tut{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center}
+.tut .ill{height:190px;border-radius:14px;background:linear-gradient(160deg,#F7F9FC,#EEF2F7);display:grid;place-items:center;margin-bottom:18px;position:relative;overflow:hidden}
+.tut h3{font-size:20px;letter-spacing:-.02em;margin-bottom:8px}
+.tut p{color:var(--muted);line-height:1.55}
+.mini{background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(15,27,45,.12);padding:12px;width:230px;text-align:left;font-size:12px}
+.mini .chip{font-size:11.5px;padding:6px 10px;display:inline-block;margin:3px 3px 0 0}
+.mini .ln{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+.mini .tt{display:flex;justify-content:space-between;font-weight:800;font-size:15px;padding-top:8px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:16px}
+.dots i{width:8px;height:8px;border-radius:8px;background:var(--line)}
+.dots i.on{width:22px;background:var(--orange)}
+.tap{pointer-events:none;position:absolute;width:34px;height:34px;border-radius:50%;background:rgba(242,106,27,.35);border:2px solid var(--orange);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.5);opacity:0}}
+
+/* ---------- MOBILE (app) ---------- */
+.mob-bg{display:none}
+.tabbar,.back{display:none}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,18,30,.5);z-index:120;display:flex;align-items:flex-end;animation:fade .2s}
+.sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:8px 14px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .25s ease-out}
+.sheet .grab{width:40px;height:5px;border-radius:5px;background:#D5DAE2;margin:4px auto 12px}
+.sheet .sec{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;padding:12px 6px 6px}
+.sheet a{display:flex;align-items:center;gap:14px;padding:13px 8px;border-radius:12px;font-weight:600;cursor:pointer}
+.sheet a:active{background:var(--bg)}
+.sheet a .si{width:40px;height:40px;border-radius:11px;background:var(--bg);display:grid;place-items:center;color:var(--navy);flex:none}
+.sheet a .si svg{width:20px;height:20px}
+.sheet a .lk{margin-left:auto;font-size:12px;font-weight:700;color:var(--orange-d);background:var(--orange-l);padding:4px 9px;border-radius:20px;display:flex;gap:4px;align-items:center}
+.sheet a .lk svg{width:12px;height:12px}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (max-width:900px){
+  body{background:var(--bg);overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;user-select:none}
+  input,textarea,select{user-select:text;font-size:16px!important}
+  .sidebar{display:none}
+  .topbar{height:auto;min-height:58px;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;background:var(--navy);border:0;color:#fff}
+  .topbar h2{font-size:19px}
+  .topbar .btn-ghost{background:rgba(255,255,255,.1);border:0;color:#fff}
+  .topbar .btn-primary{height:36px}
+  .editing .back{display:grid;width:38px;height:38px;border-radius:10px;place-items:center;color:#fff;margin-left:-8px}
+  .back svg{width:22px;height:22px}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(15,27,45,.06)}
+  .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:#8792A6;padding:4px 0}
+  .tabbar button svg{width:23px;height:23px}
+  .tabbar button.on{color:var(--orange)}
+  .tabbar .fab{position:relative;top:-18px}
+  .tabbar .fab span{width:58px;height:58px;border-radius:18px;background:var(--orange);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(242,106,27,.4);border:4px solid #fff}
+  .tabbar .fab svg{width:26px;height:26px}
+  .editing .tabbar{display:none}
+  .hero{border-radius:0 0 22px 22px;margin:-16px -14px 18px;padding:6px 18px 22px}
+  .hero::after{display:none}
+  .content{padding:16px 14px calc(100px + env(safe-area-inset-bottom))}
+  .card{border-radius:16px}
+  .stat .v{font-size:20px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .hero{flex-direction:column;align-items:flex-start}
+  .hero .btn{margin-left:0;width:100%}
+  .items-head{display:none}
+  .item{grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 0}
+  .item .desc{grid-column:1/-1}
+  .item.cat{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .item .tot{grid-column:1/3;text-align:left}
+  .item .icon-btn{justify-self:end}
+  .sticky-bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));margin:0;background:#fff}
+  .sticky-bar .btn{flex:1;min-width:0;padding:0 10px;white-space:normal;line-height:1.15;height:auto;min-height:46px}
+  .sticky-bar .btn:first-child:has(svg:only-child){flex:0 0 46px}
+  .modal-bg{padding:0}
+  .modal{border-radius:0;min-height:100%}
+  .modal-top{border-radius:0}
+  .modal-top .btn{flex:1}
+  .doc-wrap{padding:12px}
+}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0}
+  .doc{box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ICONS -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 9M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-contract" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9 16 2 2 4-4"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 8.7 8.7 21.3a1 1 0 0 1-1.4 0l-4.6-4.6a1 1 0 0 1 0-1.4L15.3 2.7a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4z"/><path d="m7.5 10.5 2 2M10.5 7.5l2 2M13.5 4.5l2 2M4.5 13.5l2 2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <!-- ícones de ofícios: Lucide (lucide.dev, licença ISC) -->
+  <symbol id="t-brick-wall" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M12 9v6" /><path d="M16 15v6" /><path d="M16 3v6" /><path d="M3 15h18" /><path d="M3 9h18" /><path d="M8 15v6" /><path d="M8 3v6" /></symbol>
+  <symbol id="t-paint-roller" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="6" x="2" y="2" rx="2" /><path d="M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect width="4" height="6" x="8" y="16" rx="1" /></symbol>
+  <symbol id="t-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></symbol>
+  <symbol id="t-droplets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></symbol>
+  <symbol id="t-layers-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16.02 12 5.48 3.13a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74L7.98 12" /><path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74Z" /></symbol>
+  <symbol id="t-grid-3x3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /><path d="M9 3v18" /><path d="M15 3v18" /></symbol>
+  <symbol id="t-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></symbol>
+  <symbol id="t-hammer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9" /><path d="m18 15 4-4" /><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" /></symbol>
+  <symbol id="i-backarrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+
+<!-- ============ LOGIN ============ -->
+<section id="login" class="hidden">
+  <div class="login-box">
+    <div class="login-head">
+      <img class="login-logo" src="logo.svg" alt="">
+      <h1>Orçamento na Hora</h1>
+      <p>Orçamentos profissionais em poucos toques.</p>
+    </div>
+    <div class="login-form">
+      <label for="loginEmail">Email da compra</label>
+      <input id="loginEmail" type="email" placeholder="o.teu@email.pt" autocomplete="email" inputmode="email" onkeydown="if(event.key==='Enter')doLogin()">
+      <div class="login-err" id="loginErr"></div>
+      <button class="btn btn-primary btn-block" onclick="doLogin()">Entrar</button>
+    </div>
+    <div class="login-foot">Problemas para entrar? Responde ao email da compra.</div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="logo"><img src="logo.svg" alt=""></div>Orçamento na Hora</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-user"><div class="avatar" id="avatar">?</div><div class="em" id="userEmail"></div><button onclick="logout()">Sair</button></div>
+  </aside>
+  <div class="mob-bg" id="mobBg" onclick="toggleMenu(false)"></div>
+  <main class="main">
+    <header class="topbar">
+      <button class="back" onclick="voltar()" aria-label="Voltar"><svg><use href="#i-backarrow"/></svg></button>
+      <h2 id="pageTitle">Início</h2>
+      <div id="topActions"></div>
+    </header>
+    <div class="content" id="view"></div>
+  </main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<div id="onb" class="hidden"></div>
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+<div id="printArea" style="position:fixed;left:-9999px;top:0"></div>
+
+<script>
+/* =========================================================
+   CONFIG — módulos desbloqueáveis (bump / upsell)
+   Mais tarde: o backend devolve quais "unlocks" o email comprou.
+   ========================================================= */
+const PRODUCTS = {
+  contratos:{nome:'Modelos de Contrato',curto:'Contrato pronto a assinar.',icon:'i-contract',preco:'9 €',
+    desc:'Contrato de empreitada e adenda de trabalhos a mais, preenchidos automaticamente com os dados do orçamento aceite.',
+    itens:['Contrato de empreitada pronto a assinar','Adenda para trabalhos a mais','Preenchido com os dados do cliente e da obra']},
+  medicao:{nome:'Auto de Medição',curto:'Cobra a obra por fases.',icon:'i-ruler',preco:'9 €',
+    desc:'Regista o que já foi feito e cobra a obra por fases, sem discussões com o cliente.',
+    itens:['Percentagem feita de cada trabalho','Calcula o valor a pagar em cada fase','PDF para o cliente assinar']},
+  calculadoras:{nome:'Calculadoras de Material',curto:'Quanto material comprar.',icon:'i-calc',preco:'12 €',
+    desc:'Quantas placas, sacos, latas ou caixas comprar, com margem de quebra.',
+    itens:['Tinta, azulejo, cimento-cola, pladur e betão','Margem de quebra à tua medida','Passa direto para o orçamento']},
+  voz:{nome:'Orçamento por Voz',curto:'Dita e o orçamento monta-se.',icon:'i-mic',preco:'12 €',
+    desc:'Dizes os trabalhos com o microfone do teclado e a aplicação monta as linhas do orçamento com os teus preços.',
+    itens:['Dita trabalho, quantidade e preço','Sem preço? Usa o teu preço guardado','Revês e envias em segundos']},
+};
+
+/* ---------- Catálogo base por ofício (sem preços: cada um põe os seus) ---------- */
+const TRADES = {
+  'Pedreiro':[['Demolição e remoção de entulho','vg'],['Alvenaria de tijolo','m²'],['Reboco de paredes','m²'],['Betonilha de regularização','m²'],['Assentamento de pavimento','m²'],['Assentamento de azulejo','m²']],
+  'Pintor':[['Preparação e emassamento','m²'],['Pintura de paredes interiores (2 demãos)','m²'],['Pintura de tetos','m²'],['Pintura de fachada','m²'],['Tratamento de humidade','m²'],['Proteção de pavimentos e móveis','vg']],
+  'Eletricista':[['Ponto de luz','un'],['Tomada','un'],['Quadro elétrico','un'],['Passagem de cabo','ml'],['Certificação elétrica','vg'],['Substituição de aparelhagem','un']],
+  'Canalizador':[['Ponto de água','un'],['Ponto de esgoto','un'],['Substituição de esquentador','un'],['Instalação de base de duche','un'],['Tubagem multicamada','ml'],['Desentupimento','vg']],
+  'Pladur':[['Parede em pladur','m²'],['Teto falso em pladur','m²'],['Sanca','ml'],['Isolamento lã de rocha','m²'],['Tratamento de juntas','m²']],
+  'Ladrilhador':[['Assentamento de mosaico','m²'],['Assentamento de azulejo','m²'],['Rodapé','ml'],['Remoção de revestimento existente','m²'],['Betumação de juntas','m²']],
+  'Faz-tudo':[['Pequena reparação','h'],['Montagem de móveis','un'],['Substituição de torneira','un'],['Pintura de divisão','m²'],['Deslocação','vg']],
+  'Carpinteiro':[['Porta interior','un'],['Roupeiro por medida','ml'],['Pavimento flutuante','m²'],['Rodapé em madeira','ml']],
+};
+const UNITS=['m²','ml','m³','un','h','dia','vg','kg'];
+const IVA_OPTS = [
+  {id:'none',label:'Sem IVA',rate:0,note:''},
+  {id:'23',label:'IVA 23% (taxa normal)',rate:.23,note:''},
+  {id:'6',label:'IVA 6% (remodelação de habitação)',rate:.06,note:'Taxa reduzida aplicável a empreitadas de beneficiação, remodelação, renovação, restauro, reparação ou conservação de imóveis afetos à habitação, nas condições da verba 2.27 da Lista I do CIVA. O valor dos materiais não pode exceder 20% do valor global.'},
+  {id:'auto',label:'Autoliquidação (cliente empresa do setor)',rate:0,note:'IVA devido pelo adquirente — artigo 2.º, n.º 1, alínea j) do CIVA.'},
+  {id:'isento',label:'Isento (artigo 53.º do CIVA)',rate:0,note:'IVA - regime de isenção, artigo 53.º do CIVA.'},
+];
+
+/* ---------- STORE ---------- */
+const K='onh_v1';
+const LS=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return localStorage}catch(e){const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=v}}})();
+let S = JSON.parse(LS.getItem(K)||'null') || {
+  user:null, unlocks:[], seq:0,
+  empresa:{nome:'',nif:'',morada:'',telefone:'',email:'',alvara:'',logo:'',iban:'',validade:30,condicoes:'50% na adjudicação e 50% na conclusão da obra.\nNão inclui trabalhos não descritos neste orçamento.\nTrabalhos adicionais serão orçamentados à parte.',oficio:''},
+  catalogo:[], clientes:[], orcamentos:[]
+};
+const save=()=>LS.setItem(K,JSON.stringify(S));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const eur=v=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(v||0);
+const num=v=>{let s=String(v??'').replace(/[\s  €%]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');return parseFloat(s)||0};
+/* ---------- formatação automática dos campos (data-fmt) ---------- */
+const FMT={
+  money:v=>v.trim()===''?'':num(v).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2}),
+  qty:v=>v.trim()===''?'':num(v).toLocaleString('pt-PT',{maximumFractionDigits:2,useGrouping:false}),
+  pct:v=>v.trim()===''?'0':Math.min(100,Math.max(0,num(v))).toLocaleString('pt-PT',{maximumFractionDigits:2}),
+  int:v=>String(parseInt(v.replace(/\D/g,''))||''),
+  tel:v=>{let d=v.replace(/\D/g,'');if(d.length===12&&d.startsWith('351'))return '+351 '+d.slice(3).replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3');return d.length===9?d.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'):v.trim()},
+  nif:v=>{const d=v.replace(/\D/g,'');return d.length===9?d.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'):d},
+  iban:v=>v.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/(.{4})/g,'$1 ').trim(),
+};
+const ALLOW={money:/[^0-9.,]/g,qty:/[^0-9.,]/g,pct:/[^0-9.,]/g,int:/\D/g,tel:/[^0-9+ ]/g,nif:/[^0-9 ]/g,iban:/[^A-Za-z0-9 ]/g};
+document.addEventListener('input',e=>{const f=e.target.dataset?.fmt;if(f&&ALLOW[f]){const c=e.target.value.replace(ALLOW[f],'');if(c!==e.target.value)e.target.value=c}},true);
+document.addEventListener('focusout',e=>{const el=e.target,f=el.dataset?.fmt;if(!f||!FMT[f])return;const nv=FMT[f](el.value);if(nv!==el.value){el.value=nv;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}});
+const sfx=(html,s)=>`<span class="sfx" data-s="${s}" style="--sp:${16+s.length*8}px">${html}</span>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate=d=>new Date(d).toLocaleDateString('pt-PT');
+const $=id=>document.getElementById(id);
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ---------- AUTH (placeholder para validação Hotmart) ---------- */
+// Emails de teste: entram sempre, mesmo depois de ligar a validação da Hotmart.
+/* ---------- ACESSO (painel labofertas, sem servidor próprio) ----------
+   O e-mail vira sha256 no telemóvel e pergunta-se ao painel:
+   GET {apiBase}?k={chaveLp}&e={sha256}[&novo=1] -> {s:"ok"|"reembolsado"|"nao_achei", p:[produtos pagos]}
+   O e-mail em claro nunca sai do telemóvel. Admin por hash (sem e-mail no código). */
+const ACESSO={
+  apiBase:'https://painel.labofertas.com/api/app/acesso',
+  chaveLp:'PENDENTE', // chave da oferta no painel labofertas
+  diasOffline:5,
+  adminHash:['ba8b208f709b379fa87dba92ab44d626fc4e639fd8a43cbe9e195458ae726428'],
+  produtos:{ // id interno -> id do produto na Hotmart e nome
+    base:{hotmartId:'9213289',casa:/^or[cç]amento na hora$/i},
+    contratos:{hotmartId:'9213377',casa:/modelos de contrato/i},
+    calculadoras:{hotmartId:'9213454',casa:/calculadoras/i},
+    medicao:{hotmartId:'9213524',casa:/auto de medi/i},
+    voz:{hotmartId:'9213564',casa:/por voz/i}
+  }
+};
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function chavesDe(p){const out=[];(p||[]).forEach(nome=>{const n=String(nome).toLowerCase().trim();for(const [k,m] of Object.entries(ACESSO.produtos)){if(out.includes(k))continue;if(n===k||n===m.hotmartId||m.casa.test(n))out.push(k)}});return out}
+function compraPendente(){try{return Date.now()-Number(localStorage.getItem('onh_compra')||0)<3*3600e3}catch(e){return false}}
+// -> {ok, unlocks, estado:'ok'|'nao_achei'|'reembolsado'|'rede'|'formato'}
+async function validarCompra(email,novo){
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return {ok:false,estado:'formato'};
+  if(/^PENDENTE/.test(ACESSO.chaveLp)) return {ok:false,estado:'rede'};
+  try{
+    const h=await sha256(email);
+    const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),9000);
+    const r=await fetch(`${ACESSO.apiBase}?k=${encodeURIComponent(ACESSO.chaveLp)}&e=${h}${novo?'&novo=1':''}`,{mode:'cors',credentials:'omit',cache:'no-store',signal:ctrl.signal});
+    clearTimeout(t);
+    if(r.status!==200) return {ok:false,estado:'rede'};
+    const j=await r.json();
+    if(j.s==='reembolsado') return {ok:false,estado:'reembolsado'};
+    if(j.s!=='ok'||!Array.isArray(j.p)) return {ok:false,estado:'nao_achei'};
+    const ks=chavesDe(j.p);
+    if(ACESSO.adminHash.includes(h)) return {ok:true,estado:'ok',unlocks:Object.keys(PRODUCTS)};
+    if(!ks.includes('base')) return {ok:false,estado:'nao_achei'};
+    if(novo&&ks.length>1) localStorage.removeItem('onh_compra');
+    return {ok:true,estado:'ok',unlocks:ks.filter(k=>k!=='base')};
+  }catch(e){return {ok:false,estado:'rede'}}
+}
+const MSG_LOGIN={formato:'Escreve um e-mail válido.',nao_achei:'Não encontrámos uma compra com este e-mail. Usa o e-mail com que pagaste.',reembolsado:'Esta compra foi reembolsada.',rede:'Sem ligação. Verifica a internet e tenta outra vez.'};
+async function doLogin(){
+  const e=$('loginEmail').value.trim().toLowerCase();
+  $('loginErr').textContent='A verificar…';
+  const r=await validarCompra(e);
+  if(!r.ok){$('loginErr').textContent=MSG_LOGIN[r.estado]||MSG_LOGIN.nao_achei;return}
+  $('loginErr').textContent='';
+  S.user={email:e,verificado:Date.now()}; S.unlocks=r.unlocks; save(); boot();
+}
+// Reverifica ao abrir e ao voltar à app (apanha extras comprados e reembolsos). Sem rede, vale N dias.
+async function reverificar(){
+  if(!S.user) return;
+  const r=await validarCompra(S.user.email,compraPendente());
+  if(r.ok){const mud=r.unlocks.join()!==S.unlocks.join();S.unlocks=r.unlocks;S.user.verificado=Date.now();save();if(mud){render();toast('Extras atualizados')}return}
+  if(r.estado==='rede'){if(Date.now()-(S.user.verificado||0)>ACESSO.diasOffline*864e5){S.user=null;save();boot()}return}
+  S.user=null;save();boot();
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reverificar()});
+function logout(){S.user=null;save();$('modalRoot').innerHTML='';route='inicio';boot()}
+
+/* ---------- NAV ---------- */
+const NAV=[
+  {sec:'Principal'},
+  {id:'inicio',t:'Início',i:'i-home'},
+  {id:'novo',t:'Novo orçamento',i:'i-plus'},
+  {id:'orcamentos',t:'Orçamentos',i:'i-doc'},
+  {id:'clientes',t:'Clientes',i:'i-users'},
+  {id:'catalogo',t:'Os meus preços',i:'i-tag'},
+  {sec:'Ferramentas extra'},
+  {id:'contratos',lock:true},{id:'medicao',lock:true},{id:'calculadoras',lock:true},{id:'voz',lock:true},
+  {sec:'Conta'},
+  {id:'empresa',t:'A minha empresa',i:'i-gear'},
+  {id:'tutorial',t:'Como funciona',i:'i-eye'},
+];
+let route='inicio', editId=null;
+function renderNav(){
+  $('nav').innerHTML=NAV.map(n=>{
+    if(n.sec) return `<div class="nav-sec">${n.sec}</div>`;
+    const p=n.lock?PRODUCTS[n.id]:null, t=n.t||p.nome, i=n.i||p.icon;
+    const locked=n.lock&&!S.unlocks.includes(n.id);
+    return `<a class="${route===n.id?'active':''}" onclick="go('${n.id}')"><svg><use href="#${i}"/></svg>${t}${locked?`<span class="lock"><svg><use href="#i-lock"/></svg>${p.preco}</span>`:''}</a>`;
+  }).join('');
+  $('userEmail').textContent=S.user?.email||'';
+  $('avatar').textContent=(S.user?.email||'?')[0].toUpperCase();
+}
+function toggleMenu(o){$('sidebar').classList.toggle('open',o);$('mobBg').classList.toggle('open',o)}
+let prevRoute='inicio';
+function go(r,id=null){if(r==='tutorial'){startOnb(4);return}if(r!=='novo'&&r!==route)prevRoute=r;else if(r==='novo'&&route!=='novo')prevRoute=route;route=r;editId=id;toggleMenu(false);closeSheet();render();window.scrollTo(0,0)}
+function dirty(){if(route!=='novo'||!D)return false;const st=S.orcamentos.find(o=>o.id===D.id);
+  if(!st)return !!(D.cliente.nome||D.obra||D.itens.length);const c=JSON.parse(JSON.stringify(D));delete c._new;return JSON.stringify(c)!==JSON.stringify(st)}
+function voltar(){if(dirty()&&!confirm('Sair sem guardar as alterações?'))return;D=null;go(['novo'].includes(route)?(prevRoute==='novo'?'inicio':prevRoute):'inicio')}
+const MORE=['clientes','contratos','medicao','calculadoras','voz','empresa'];
+function renderTabbar(){
+  const tab=(id,l,i)=>`<button class="${route===id||(id==='mais'&&MORE.includes(route))?'on':''}" onclick="${id==='mais'?'openSheet()':`go('${id}')`}"><svg><use href="#${i}"/></svg>${l}</button>`;
+  $('tabbar').innerHTML=tab('inicio','Início','i-home')+tab('orcamentos','Orçamentos','i-doc')+
+    `<button class="fab" onclick="D=null;go('novo')" aria-label="Novo orçamento"><span><svg><use href="#i-plus"/></svg></span></button>`+
+    tab('catalogo','Preços','i-tag')+tab('mais','Mais','i-grid');
+}
+function openSheet(){
+  const it=(id,t,i,lock)=>`<a onclick="go('${id}')"><span class="si"><svg><use href="#${i}"/></svg></span>${t}${lock?`<span class="lk"><svg><use href="#i-lock"/></svg>${lock}</span>`:''}</a>`;
+  const ex=['contratos','medicao','calculadoras','voz'].map(id=>{const p=PRODUCTS[id];return it(id,p.nome,p.icon,S.unlocks.includes(id)?'':p.preco)}).join('');
+  $('modalRoot').innerHTML=`<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet"><div class="grab"></div>
+    ${it('clientes','Clientes','i-users')}${it('empresa','A minha empresa','i-gear')}<a onclick="closeSheet();startOnb(4)"><span class="si"><svg><use href="#i-eye"/></svg></span>Como funciona</a>
+    <div class="sec">Ferramentas extra</div>${ex}
+    <div class="sec">Conta</div><a onclick="logout()"><span class="si"><svg><use href="#i-out"/></svg></span>Sair<span style="margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:500">${esc(S.user?.email)}</span></a>
+  </div></div>`;
+}
+function closeSheet(){if(document.querySelector('.sheet-bg'))$('modalRoot').innerHTML=''}
+
+/* ---------- VIEWS ---------- */
+function render(){
+  renderNav(); renderTabbar();
+  document.body.classList.toggle('editing',route==='novo'||MORE.slice(1,5).includes(route)||route==='clientes'||route==='empresa');
+  const v=$('view'); $('topActions').innerHTML='';
+  const map={inicio:vInicio,novo:vEditor,orcamentos:vLista,clientes:vClientes,catalogo:vCatalogo,empresa:vEmpresa};
+  if(map[route]) map[route](v); else if(PRODUCTS[route]&&S.unlocks.includes(route)){$('pageTitle').textContent=PRODUCTS[route].nome;MODS[route](v)} else vLocked(v,route);
+}
+const STATUS={draft:['Rascunho','b-draft'],sent:['Enviado','b-sent'],ok:['Aceite','b-ok'],no:['Recusado','b-no']};
+const totalsOf=o=>{
+  const sub=o.itens.reduce((a,i)=>a+num(i.qtd)*num(i.preco),0);
+  const desc=sub*num(o.desconto)/100, base=sub-desc;
+  const iva=IVA_OPTS.find(x=>x.id===o.iva)||IVA_OPTS[0];
+  const vIva=base*iva.rate; return {sub,desc,base,vIva,total:base+vIva,iva};
+};
+
+function vInicio(v){
+  $('pageTitle').textContent='Início';
+  const P=window._per||(window._per={y:new Date().getFullYear(),m:new Date().getMonth(),all:false});
+  const os=S.orcamentos.filter(o=>{if(P.all)return true;const d=new Date(o.data);return d.getFullYear()===P.y&&d.getMonth()===P.m}), sum=st=>os.filter(o=>o.status===st).reduce((a,o)=>a+totalsOf(o).total,0);
+  const decid=os.filter(o=>o.status==='ok'||o.status==='no').length, ac=os.filter(o=>o.status==='ok').length;
+  const nome=S.empresa.nome?`, ${esc(S.empresa.nome.split(' ')[0])}`:'';
+  v.innerHTML=`
+  <div class="hero"><div><h3>Olá${nome}</h3><p>Faz o orçamento na obra, gera o PDF e envia pelo WhatsApp antes de ligar a carrinha.</p></div>
+    <button class="btn btn-primary" onclick="go('novo')"><svg><use href="#i-plus"/></svg>Novo orçamento</button></div>
+  ${!S.empresa.nome?`<div class="card" style="padding:16px 18px;margin-bottom:20px;display:flex;gap:14px;align-items:center;border-color:#F7C9A9;background:#FFF8F3">
+     <div class="step">!</div><div style="flex:1"><b>Preenche os dados da tua empresa</b><div class="hint" style="margin:2px 0 0">Nome, NIF e contacto aparecem no topo de cada orçamento.</div></div>
+     <button class="btn btn-sm btn-dark" onclick="go('empresa')">Preencher</button></div>`:''}
+  ${S.orcamentos.length>=3&&(!S.lastBackup||Date.now()-S.lastBackup>30*864e5)?`<div class="bk-bar"><svg style="width:18px;height:18px;color:var(--warn,#C98A00)"><use href="#i-down"/></svg><span>${S.lastBackup?'A tua última cópia tem mais de 30 dias.':'Ainda não fizeste uma cópia dos teus orçamentos.'}</span><a onclick="go('empresa');setTimeout(()=>$('backup')?.scrollIntoView({block:'center'}),80)">Fazer cópia</a></div>`:''}
+  <div class="period">
+    <button class="pa" onclick="perMove(-1)" aria-label="Mês anterior" ${P.all?'disabled':''}><svg><use href="#i-backarrow"/></svg></button>
+    <div class="pl">${P.all?'Todos os meses':perLabel(P)}</div>
+    <button class="pa" onclick="perMove(1)" aria-label="Mês seguinte" ${P.all||perIsNow(P)?'disabled':''}><svg style="transform:rotate(180deg)"><use href="#i-backarrow"/></svg></button>
+    <button class="chip ${P.all?'on':''}" onclick="window._per.all=!window._per.all;render()">Tudo</button>
+  </div>
+  <div class="stats">
+    <div class="card stat hl"><div class="k">Aceites (valor)</div><div class="v">${eur(sum('ok'))}</div></div>
+    <div class="card stat"><div class="k">Em aberto</div><div class="v">${eur(sum('sent'))}</div></div>
+    <div class="card stat"><div class="k">Orçamentos</div><div class="v">${os.length}</div></div>
+    <div class="card stat"><div class="k">Taxa de aceitação</div><div class="v">${decid?Math.round(ac/decid*100)+'%':'—'}</div></div>
+  </div>
+  <div style="display:flex;align-items:baseline;margin:4px 2px 10px"><h3 style="font-size:16px;flex:1">Ferramentas extra</h3><span class="hint" style="margin:0">Pagamento único</span></div>
+  <div class="tools">${Object.entries(PRODUCTS).map(([id,p])=>{const on=S.unlocks.includes(id);return `
+    <button class="card tool" onclick="go('${id}')">
+      <span class="ti"><svg><use href="#${p.icon}"/></svg></span>
+      <span class="tn">${p.nome}</span>
+      <span class="td">${p.curto}</span>
+      ${on?`<span class="tb ok">Ativo</span>`:`<span class="tb"><svg><use href="#i-lock"/></svg>Desbloquear ${p.preco}</span>`}
+    </button>`}).join('')}</div>
+  <div class="card"><div class="card-h"><h3>${P.all?'Últimos orçamentos':'Orçamentos do mês'}</h3><button class="btn btn-sm btn-ghost" onclick="go('orcamentos')">Ver todos</button></div>
+  ${!os.length&&S.orcamentos.length?`<div class="empty">Sem orçamentos em ${P.all?'nenhum mês':perLabel(P).toLowerCase()}.</div>`:listHtml(os.slice().sort((a,b)=>b.data-a.data).slice(0,5))}</div>`;
+}
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const perLabel=P=>{const t=MESES[P.m];return t[0].toUpperCase()+t.slice(1)+' '+P.y};
+const perIsNow=P=>{const n=new Date();return P.y===n.getFullYear()&&P.m===n.getMonth()};
+function perMove(d){const P=window._per;let m=P.m+d,y=P.y;if(m<0){m=11;y--}if(m>11){m=0;y++}P.m=m;P.y=y;render()}
+function listHtml(arr){
+  if(!arr.length) return `<div class="empty"><svg><use href="#i-doc"/></svg><div>Ainda não tens orçamentos.</div><button class="btn btn-primary" style="margin-top:14px" onclick="go('novo')">Criar o primeiro</button></div>`;
+  return `<div class="list">${arr.map(o=>{const [l,c]=STATUS[o.status];return `
+    <div class="row" onclick="go('novo','${o.id}')"><div style="min-width:0"><div class="t">${esc(o.cliente.nome||'Sem cliente')}</div>
+    <div class="s">${o.numero} · ${esc(o.obra||'—')} · ${fmtDate(o.data)}</div></div>
+    <div class="amt">${eur(totalsOf(o).total)}<div style="margin-top:4px"><span class="badge ${c}">${l}</span></div></div></div>`}).join('')}</div>`;
+}
+function vLista(v){
+  $('pageTitle').textContent='Orçamentos';
+  $('topActions').innerHTML=`<button class="btn btn-sm btn-primary" onclick="go('novo')"><svg><use href="#i-plus"/></svg>Novo</button>`;
+  let f=window._f||'all';
+  const arr=S.orcamentos.filter(o=>f==='all'||o.status===f).sort((a,b)=>b.data-a.data);
+  v.innerHTML=`<div class="chips" style="margin-bottom:14px">${[['all','Todos'],['draft','Rascunhos'],['sent','Enviados'],['ok','Aceites'],['no','Recusados']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" onclick="window._f='${k}';render()">${l}</button>`).join('')}</div>
+  <div class="card">${listHtml(arr)}</div>`;
+}
+
+/* ---------- EDITOR ---------- */
+let D=null;
+function newDraft(){
+  return {id:uid(),numero:'',data:Date.now(),status:'draft',cliente:{nome:'',nif:'',tel:'',morada:''},obra:'',oficio:S.empresa.oficio||'Pedreiro',oficios:[S.empresa.oficio||'Pedreiro'],
+    _new:true,itens:[],iva:'none',desconto:0,validade:S.empresa.validade||30,prazo:'',condicoes:S.empresa.condicoes,obs:''};
+}
+function vEditor(v){
+  if(editId){if(!D||D.id!==editId)D=JSON.parse(JSON.stringify(S.orcamentos.find(o=>o.id===editId)))}
+  else if(!D||!D._new){D=newDraft()}
+  $('pageTitle').textContent=editId?D.numero:'Novo orçamento';
+  if(editId) $('topActions').innerHTML=`<button class="btn btn-sm btn-ghost" onclick="duplicar()"><svg><use href="#i-copy"/></svg>Duplicar</button>`;
+  const cat=catFor(D.oficio);
+  v.innerHTML=`
+  <div class="grid" style="gap:18px">
+  <div class="card"><div class="card-h"><span class="step">1</span><h3>Cliente e obra</h3>
+    ${S.clientes.length?`<select class="btn-sm" style="border:1px solid var(--line);border-radius:9px;max-width:180px" onchange="pickCliente(this.value)"><option value="">Cliente guardado…</option>${S.clientes.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>`:''}</div>
+  <div class="card-b grid g2">
+    <div class="field"><label>Nome do cliente</label><input value="${esc(D.cliente.nome)}" oninput="D.cliente.nome=this.value" placeholder="Ex.: Maria Santos"></div>
+    <div class="field"><label>Telemóvel (WhatsApp)</label><input value="${esc(D.cliente.tel)}" oninput="D.cliente.tel=this.value" inputmode="tel" data-fmt="tel" placeholder="912 345 678"></div>
+    <div class="field"><label>NIF do cliente (opcional)</label><input value="${esc(D.cliente.nif)}" oninput="D.cliente.nif=this.value" inputmode="numeric" data-fmt="nif" placeholder="123 456 789"></div>
+    <div class="field"><label>Morada da obra</label><input value="${esc(D.cliente.morada)}" oninput="D.cliente.morada=this.value" placeholder="Rua, n.º, localidade"></div>
+    <div class="field" style="grid-column:1/-1"><label>Descrição da obra</label><input value="${esc(D.obra)}" oninput="D.obra=this.value" placeholder="Ex.: Remodelação de casa de banho"></div>
+  </div></div>
+
+  <div class="card"><div class="card-h"><span class="step">2</span><h3>Trabalhos e materiais</h3></div>
+  <div class="card-b">
+    <div class="field" style="margin-bottom:12px"><label>Ofícios desta obra <span style="font-weight:500">(toca para juntar vários)</span></label>
+      <div class="chips">${dTradeChips()}</div></div>
+    <div class="items-head"><div>Descrição</div><div>Qtd.</div><div>Unid.</div><div>Preço unit.</div><div style="text-align:right">Total</div><div></div></div>
+    <div id="items">${D.itens.map((it,ix)=>itemHtml(it,ix)).join('')}</div>
+    ${!D.itens.length?`<div class="hint" style="padding:10px 0">Adiciona os trabalhos tocando num artigo abaixo ou cria uma linha livre.</div>`:''}
+    ${dTrades().map(t=>`<div class="field" style="margin-top:14px"><label class="qtrade">${tIcon(t)}Artigos rápidos · ${esc(t)}</label>
+      <div class="chips">${catFor(t).map((c,i)=>`<button class="chip" onclick="addItem('mo',${i},'${t}')">+ ${esc(c.desc)}</button>`).join('')}</div></div>`).join('')}
+    <div class="add-row">
+      <button class="btn btn-sm btn-ghost" onclick="addItem('mo')"><svg><use href="#i-plus"/></svg>Mão de obra</button>
+      <button class="btn btn-sm btn-ghost" onclick="addItem('mat')"><svg><use href="#i-plus"/></svg>Material</button>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="card-h"><span class="step">3</span><h3>IVA e total</h3></div>
+  <div class="card-b grid">
+    <div class="field"><label>Regime de IVA</label><select onchange="D.iva=this.value;render()">${IVA_OPTS.map(o=>`<option value="${o.id}" ${D.iva===o.id?'selected':''}>${o.label}</option>`).join('')}</select>
+      <div class="hint" id="ivaHint"></div></div>
+    <div class="totals" id="totals"></div>
+    <div class="cond-box"><div class="h"><span>Condições que saem no PDF</span><button onclick="openCond()">Alterar</button></div>
+      <div class="t">${esc(D.condicoes||'Sem condições.').replace(/\n/g,'<br>')}</div>
+      <div class="v">Válido ${num(D.validade)||30} dias${D.prazo?' · Prazo: '+esc(D.prazo):''}</div></div>
+    <details class="more" id="moreOpts"><summary><span class="mi"><svg><use href="#i-gear"/></svg></span><span><b>Mais opções</b><small>Desconto, validade, prazo e condições</small></span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="grid">
+    <div class="grid g3">
+      <div class="field"><label>Desconto</label>${sfx(`<input value="${D.desconto}" inputmode="decimal" data-fmt="pct" oninput="D.desconto=this.value;upd()">`,'%')}</div>
+      <div class="field"><label>Validade</label>${sfx(`<input value="${D.validade}" inputmode="numeric" data-fmt="int" oninput="D.validade=this.value">`,'dias')}</div>
+      <div class="field"><label>Prazo da obra</label><input value="${esc(D.prazo)}" oninput="D.prazo=this.value" placeholder="Ex.: 10 dias úteis"></div>
+    </div>
+    <div class="field"><label>Condições de pagamento e notas</label><textarea oninput="D.condicoes=this.value;const b=document.querySelector('.cond-box .t');if(b)b.innerHTML=esc(this.value||'Sem condições.').replace(/\n/g,'<br>')">${esc(D.condicoes)}</textarea></div>
+    </div></details>
+  </div></div>
+  </div>
+  <div class="sticky-bar">
+    ${editId?`<button class="btn btn-ghost" style="color:var(--bad)" onclick="apagar()"><svg><use href="#i-trash"/></svg></button>`:''}
+    <button class="btn btn-ghost" onclick="guardar()">Guardar</button>
+    <button class="btn btn-primary" onclick="guardar(true)"><svg><use href="#i-eye"/></svg>Ver PDF e enviar</button>
+  </div>`;
+  upd();
+}
+const myTrades=()=>{const o=S.empresa.oficios&&S.empresa.oficios.length?S.empresa.oficios:(S.empresa.oficio?[S.empresa.oficio]:[]);return o};
+function toggleOficio(t){let o=[...myTrades()];o=o.includes(t)?o.filter(x=>x!==t):[...o,t];S.empresa.oficios=o;S.empresa.oficio=o[0]||'';save()}
+function tradeOrder(all){const m=myTrades();if(!m.length)return Object.keys(TRADES);return all?[...m,...Object.keys(TRADES).filter(t=>!m.includes(t))]:m}
+function tradeChips(cur,fn){const m=myTrades(),all=window._allT||!m.length||!m.includes(cur);
+  return tradeOrder(all).map(t=>`<button class="chip ${cur===t?'on':''}" onclick="${fn}('${t}')">${tIcon(t)}${t}</button>`).join('')+
+  (m.length&&Object.keys(TRADES).length>m.length?`<button class="chip" style="border-style:dashed;color:var(--muted)" onclick="window._allT=!window._allT;render()">${all?'Só os meus':'+ Outros ofícios'}</button>`:'')}
+const dTrades=()=>{if(!D.oficios)D.oficios=[D.oficio].filter(Boolean);return D.oficios}
+function setDOficio(t){let o=dTrades();if(o.includes(t)){if(o.length===1){toast('Escolhe pelo menos um ofício');return}o=o.filter(x=>x!==t)}else o=[...o,t];D.oficios=o;D.oficio=o[0];render()}
+function dTradeChips(){const m=myTrades(),cur=dTrades(),all=window._allT||!m.length||cur.some(t=>!m.includes(t));
+  return tradeOrder(all).map(t=>`<button class="chip ${cur.includes(t)?'on':''}" onclick="setDOficio('${t}')">${tIcon(t)}${t}</button>`).join('')+
+  (m.length&&Object.keys(TRADES).length>m.length?`<button class="chip" style="border-style:dashed;color:var(--muted)" onclick="window._allT=!window._allT;render()">${all?'Só os meus':'+ Outros ofícios'}</button>`:'')}
+function setCOficio(t){window._co=t;render()}
+function catFor(of){
+  const own=S.catalogo.filter(c=>c.oficio===of);
+  const base=TRADES[of].map(([desc,un])=>({desc,un,preco:''}));
+  own.forEach(o=>{const b=base.find(x=>x.desc===o.desc); if(b){b.preco=o.preco;b.un=o.un} else base.push(o)});
+  return base;
+}
+function itemHtml(it,ix){
+  return `<div class="item">
+    <div class="desc"><div class="tag">${it.tipo==='mat'?'Material':'Mão de obra'}</div><input value="${esc(it.desc)}" oninput="D.itens[${ix}].desc=this.value" placeholder="Descrição"></div>
+    <input value="${FMT.qty(String(it.qtd??''))}" inputmode="decimal" data-fmt="qty" oninput="D.itens[${ix}].qtd=this.value;upd()" placeholder="Qtd.">
+    <select onchange="D.itens[${ix}].un=this.value">${UNITS.map(u=>`<option ${it.un===u?'selected':''}>${u}</option>`).join('')}</select>
+    ${sfx(`<input value="${FMT.money(String(it.preco??''))}" inputmode="decimal" data-fmt="money" oninput="D.itens[${ix}].preco=this.value;upd()" placeholder="0,00">`,'€')}
+    <div class="tot" id="it${ix}">${eur(num(it.qtd)*num(it.preco))}</div>
+    <button class="icon-btn" onclick="D.itens.splice(${ix},1);render()"><svg><use href="#i-trash"/></svg></button></div>`;
+}
+function addItem(tipo,ci,tr){
+  tr=tr||D.oficio; const c=ci!=null?catFor(tr)[ci]:null;
+  D.itens.push({tipo,of:tr,desc:c?.desc||'',qtd:'',un:c?.un||(tipo==='mat'?'un':'m²'),preco:c?.preco||''});
+  render(); const ins=document.querySelectorAll('#items .item'); const last=ins[ins.length-1];
+  last?.querySelector(c?'input[inputmode=decimal]':'input')?.focus();
+}
+function matShare(){const t=D.itens.reduce((a,i)=>a+num(i.qtd)*num(i.preco),0);const m=D.itens.filter(i=>i.tipo==='mat').reduce((a,i)=>a+num(i.qtd)*num(i.preco),0);return t?m/t*100:0}
+function upd(){
+  D.itens.forEach((it,ix)=>{const e=$('it'+ix);if(e)e.textContent=eur(num(it.qtd)*num(it.preco))});
+  const t=totalsOf(D), h=$('ivaHint');
+  if(h){const m=matShare();h.innerHTML=D.iva==='6'?`Só para casas de habitação. Os materiais não podem passar de 20% do total: ${m>20?`<b style="color:var(--bad)">aqui são ${m.toFixed(0)}%</b>`:`aqui são ${m.toFixed(0)}% ✓`}`:D.iva==='auto'?'Quando o cliente é uma empresa de construção.':D.iva==='isento'?'Só se estás no regime de isenção (art. 53.º).':'O orçamento sai sem linha de IVA. Escolhe um regime se quiseres mostrar o IVA.'}
+  $('totals').innerHTML=`<div class="l"><span>Subtotal</span><span>${eur(t.sub)}</span></div>
+   ${t.desc?`<div class="l"><span>Desconto (${num(D.desconto)}%)</span><span>− ${eur(t.desc)}</span></div>`:''}
+   ${t.iva.id==='none'?'':`<div class="l"><span>${t.iva.rate?`IVA ${t.iva.rate*100}%`:t.iva.id==='auto'?'IVA (autoliquidação)':'IVA (isento)'}</span><span>${eur(t.vIva)}</span></div>`}
+   <div class="l grand"><span>Total</span><span>${eur(t.total)}</span></div>`;
+}
+function pickCliente(id){const c=S.clientes.find(x=>x.id===id);if(c){D.cliente={nome:c.nome,nif:c.nif,tel:c.tel,morada:c.morada};render()}}
+function guardar(preview){
+  if(!D.cliente.nome.trim()){toast('Escreve o nome do cliente');document.querySelector('.field input')?.focus();return}
+  if(!D.itens.some(i=>num(i.qtd)*num(i.preco)>0)){toast('Adiciona pelo menos um trabalho com quantidade e preço');return}
+  if(!D.numero){S.seq++;D.numero=`ORC-${new Date().getFullYear()}-${String(S.seq).padStart(3,'0')}`}
+  // guarda cliente
+  if(D.cliente.nome&&!S.clientes.some(c=>c.nome.toLowerCase()===D.cliente.nome.toLowerCase())) S.clientes.push({id:uid(),...D.cliente});
+  // aprende preços para o catálogo
+  D.itens.forEach(i=>{if(i.desc&&num(i.preco)){const of=i.of||D.oficio;const ex=S.catalogo.find(c=>c.oficio===of&&c.desc===i.desc);if(ex){ex.preco=i.preco;ex.un=i.un}else S.catalogo.push({oficio:of,desc:i.desc,un:i.un,preco:i.preco})}});
+  const ix=S.orcamentos.findIndex(o=>o.id===D.id); delete D._new; const copy=JSON.parse(JSON.stringify(D));
+  if(ix>=0) S.orcamentos[ix]=copy; else S.orcamentos.push(copy);
+  save(); editId=D.id; toast('Orçamento guardado');
+  if(preview) openPreview(D.id); else render();
+}
+function openCond(){const d=$('moreOpts');d.open=true;const t=d.querySelector('textarea');t.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>t.focus(),300)}
+function apagar(){if(!confirm('Apagar este orçamento?'))return;S.orcamentos=S.orcamentos.filter(o=>o.id!==D.id);save();D=null;go('orcamentos')}
+function duplicar(){const c=JSON.parse(JSON.stringify(D));c.id=uid();c.numero='';c.status='draft';c.data=Date.now();D=c;editId=null;route='novo';render();toast('Cópia criada — guarda para numerar')}
+
+/* ---------- PDF ---------- */
+function docHtml(o){
+  const e=S.empresa, t=totalsOf(o), mo=o.itens.filter(i=>i.tipo!=='mat'), mat=o.itens.filter(i=>i.tipo==='mat');
+  const rows=(arr)=>arr.map(i=>`<tr><td>${esc(i.desc)}</td><td class="r">${esc(FMT.qty(String(i.qtd)))}</td><td>${esc(i.un)}</td><td class="r">${eur(num(i.preco))}</td><td class="r">${eur(num(i.qtd)*num(i.preco))}</td></tr>`).join('');
+  const val=new Date(o.data+num(o.validade)*864e5);
+  return `<div class="doc">
+   <div class="d-top"><div>${e.logo?`<img class="d-logo" src="${e.logo}">`:''}<div class="d-co">${esc(e.nome||'A tua empresa')}</div>
+     <div class="d-co-s">${[e.nif&&'NIF '+esc(e.nif),e.alvara&&'Alvará/Certificado '+esc(e.alvara)].filter(Boolean).join(' · ')}<br>${esc(e.morada)}<br>${[esc(e.telefone),esc(e.email)].filter(Boolean).join(' · ')}</div></div>
+     <div class="d-title"><div class="t">ORÇAMENTO</div><div class="n">${o.numero}</div><div class="s">Data: ${fmtDate(o.data)}<br>Válido até: ${fmtDate(val)}</div></div></div>
+   <div class="d-boxes"><div class="d-box"><div class="h">Cliente</div><div class="b">${esc(o.cliente.nome||'—')}</div>${o.cliente.nif?'NIF '+esc(o.cliente.nif)+'<br>':''}${esc(o.cliente.tel)}</div>
+     <div class="d-box"><div class="h">Obra</div><div class="b">${esc(o.obra||'—')}</div>${esc(o.cliente.morada)}${o.prazo?'<br>Prazo: '+esc(o.prazo):''}</div></div>
+   <table><thead><tr><th>Descrição</th><th class="r">Qtd.</th><th>Un.</th><th class="r">Preço unit.</th><th class="r">Total</th></tr></thead><tbody>
+    ${mo.length&&mat.length?`<tr class="grp"><td colspan="5">Mão de obra</td></tr>`:''}${rows(mo)}
+    ${mat.length?`${mo.length?`<tr class="grp"><td colspan="5">Materiais</td></tr>`:''}${rows(mat)}`:''}
+   </tbody></table>
+   <div class="d-sum"><table>
+    <tr><td>Subtotal</td><td class="r">${eur(t.sub)}</td></tr>
+    ${t.desc?`<tr><td>Desconto ${num(o.desconto)}%</td><td class="r">− ${eur(t.desc)}</td></tr>`:''}
+    ${t.iva.id==='none'?'':`<tr><td>${t.iva.rate?`IVA ${t.iva.rate*100}%`:'IVA'}</td><td class="r">${eur(t.vIva)}</td></tr>`}
+    <tr class="g"><td>TOTAL</td><td class="r">${eur(t.total)}</td></tr></table></div>
+   ${t.iva.note?`<div class="d-note" style="font-size:11px">${esc(t.iva.note)}</div>`:''}
+   ${o.condicoes?`<div class="d-note"><div class="h">Condições</div>${esc(o.condicoes).replace(/\n/g,'<br>')}</div>`:''}
+   ${e.iban?`<div class="d-note"><div class="h">Pagamento</div>IBAN ${esc(e.iban)}</div>`:''}
+   <div class="d-sign"><div>${esc(e.nome||'O prestador')}</div><div>Aceite pelo cliente (data e assinatura)</div></div>
+   <div class="d-foot">Este documento é um orçamento e não serve de fatura.</div></div>`;
+}
+function openPreview(id){
+  const o=S.orcamentos.find(x=>x.id===id);
+  $('modalRoot').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <div class="modal-top"><h3>${o.numero}</h3>
+      <button class="btn btn-sm btn-ghost" onclick="baixarPDF('${id}')"><svg><use href="#i-down"/></svg>PDF</button>
+      <button class="btn btn-sm btn-wa" onclick="enviarWA('${id}')"><svg><use href="#i-wa"/></svg>WhatsApp</button>
+      <button class="icon-btn" onclick="closeModal()"><svg><use href="#i-x"/></svg></button></div>
+    ${!S.empresa.nome?`<div class="warn-bar">O orçamento sai sem o nome da tua empresa. <a onclick="closeModal();go('empresa')">Preencher agora</a></div>`:''}
+    <div class="status-bar"><span>O cliente respondeu?</span>
+      <button class="chip ${o.status==='ok'?'on ok':''}" onclick="setStatus('${id}','ok')">✓ Aceite</button>
+      <button class="chip ${o.status==='no'?'on no':''}" onclick="setStatus('${id}','no')">✕ Recusado</button></div>
+    <div class="doc-wrap"><div id="docScale">${docHtml(o)}</div></div></div></div>`;
+  fitDoc();
+}
+function fitDoc(){const w=$('docScale');if(!w)return;const avail=w.parentElement.clientWidth-24;const s=Math.min(1,avail/794);w.style.transform=`scale(${s})`;w.style.transformOrigin='top left';w.style.width='794px';w.style.height=(w.firstElementChild.offsetHeight*s)+'px'}
+window.addEventListener('resize',fitDoc);
+function setStatus(id,st){const o=S.orcamentos.find(x=>x.id===id);o.status=o.status===st?'sent':st;if(D&&D.id===id)D.status=o.status;save();openPreview(id);toast(o.status==='ok'?'Marcado como aceite':o.status==='no'?'Marcado como recusado':'Estado limpo')}
+function closeModal(){$('modalRoot').innerHTML='';render()}
+async function pdfBlob(o){
+  const el=document.createElement('div');el.innerHTML=docHtml(o);
+  return await html2pdf().set({margin:0,filename:o.numero+'.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']}}).from(el.firstElementChild).outputPdf('blob');
+}
+async function baixarPDF(id){
+  const o=S.orcamentos.find(x=>x.id===id); if(o.status==='draft'){o.status='sent';save()}
+  if(!window.html2pdf){$('printArea').innerHTML=docHtml(o);window.print();return}
+  toast('A gerar PDF…');const b=await pdfBlob(o);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=o.numero+'.pdf';a.click();
+}
+async function enviarWA(id){
+  const o=S.orcamentos.find(x=>x.id===id); const t=totalsOf(o);
+  o.status=o.status==='draft'?'sent':o.status; save();
+  const msg=`Olá ${o.cliente.nome||''}, segue o orçamento ${o.numero} para ${o.obra||'a obra'}: total ${eur(t.total)}. Qualquer dúvida estou ao dispor.\n${S.empresa.nome||''}`;
+  // No telemóvel: partilha o PDF diretamente (Web Share API)
+  if(window.html2pdf&&navigator.canShare){
+    try{const b=await pdfBlob(o);const f=new File([b],o.numero+'.pdf',{type:'application/pdf'});
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});return}}catch(e){if(e.name==='AbortError')return}
+  }
+  const tel=(o.cliente.tel||'').replace(/\D/g,''); const n=tel.length===9?'351'+tel:tel;
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`,'_blank');
+  baixarPDF(id);
+}
+
+/* ---------- CLIENTES / CATÁLOGO / EMPRESA ---------- */
+function vClientes(v){
+  $('pageTitle').textContent='Clientes';
+  v.innerHTML=`<div class="card">${S.clientes.length?`<div class="list">${S.clientes.map(c=>{const n=S.orcamentos.filter(o=>o.cliente.nome===c.nome);return `
+   <div class="row" style="cursor:default"><div class="avatar" style="background:var(--orange-l);color:var(--orange-d)">${esc(c.nome[0]||'?').toUpperCase()}</div>
+   <div><div class="t">${esc(c.nome)}</div><div class="s">${esc(c.tel||'')} ${c.morada?'· '+esc(c.morada):''}</div></div>
+   <div class="amt">${n.length} orç.<div class="s" style="font-weight:500">${eur(n.reduce((a,o)=>a+totalsOf(o).total,0))}</div></div>
+   <button class="icon-btn" onclick="S.clientes=S.clientes.filter(x=>x.id!=='${c.id}');save();render()"><svg><use href="#i-trash"/></svg></button></div>`}).join('')}</div>`
+   :`<div class="empty"><svg><use href="#i-users"/></svg><div>Os clientes ficam guardados automaticamente quando crias um orçamento.</div></div>`}</div>`;
+}
+function vCatalogo(v){
+  $('pageTitle').textContent='Os meus preços';
+  const of=window._co||S.empresa.oficio||'Pedreiro'; const cat=catFor(of);
+  v.innerHTML=`<p class="hint" style="margin:0 0 14px;font-size:14px">Define os teus preços uma vez. Ao tocar num artigo no orçamento, o preço já entra sozinho.</p>
+  <div class="chips" style="margin-bottom:14px">${tradeChips(of,'setCOficio')}</div>
+  <div class="card"><div class="card-b">
+  <div class="items-head" style="grid-template-columns:minmax(0,1fr) minmax(64px,90px) minmax(80px,130px)"><div>Artigo</div><div>Unid.</div><div>Preço (€)</div></div>
+  ${cat.map((c,i)=>`<div class="item cat" style="grid-template-columns:minmax(0,1fr) minmax(64px,90px) minmax(80px,130px)"><div class="desc">${esc(c.desc)}</div>
+    <select onchange="setPreco('${of}',${i},'un',this.value)">${UNITS.map(u=>`<option ${c.un===u?'selected':''}>${u}</option>`).join('')}</select>
+    ${sfx(`<input value="${FMT.money(String(c.preco??''))}" inputmode="decimal" data-fmt="money" placeholder="0,00" onchange="setPreco('${of}',${i},'preco',this.value)">`,'€')}</div>`).join('')}
+  <div class="add-row"><input id="newArt" class="btn-sm" style="flex:1;border:1px solid var(--line);border-radius:9px;padding:0 12px;min-width:180px" placeholder="Novo artigo, ex.: Montagem de sanita">
+  <button class="btn btn-sm btn-dark" onclick="novoArtigo('${of}')"><svg><use href="#i-plus"/></svg>Adicionar</button></div>
+  </div></div>`;
+}
+function setPreco(of,i,k,val){const c=catFor(of)[i];let ex=S.catalogo.find(x=>x.oficio===of&&x.desc===c.desc);if(!ex){ex={oficio:of,desc:c.desc,un:c.un,preco:''};S.catalogo.push(ex)}ex[k]=val;save();if($('onb').classList.contains('hidden'))toast('Preço guardado')}
+function novoArtigo(of){const d=$('newArt').value.trim();if(!d)return;S.catalogo.push({oficio:of,desc:d,un:'un',preco:''});save();render()}
+function vEmpresa(v){
+  $('pageTitle').textContent='A minha empresa';const e=S.empresa;
+  const f=(k,l,ph='',extra='')=>`<div class="field"><label>${l}</label><input value="${esc(e[k])}" placeholder="${ph}" ${extra} oninput="S.empresa.${k}=this.value;save()"></div>`;
+  v.innerHTML=`<div class="grid" style="gap:18px">
+  <div class="card"><div class="card-h"><h3>Dados que aparecem no orçamento</h3></div><div class="card-b grid g2">
+    ${f('nome','Nome / empresa','Ex.: João Silva Remodelações')}${f('nif','NIF','123 456 789','inputmode="numeric" data-fmt="nif"')}
+    ${f('telefone','Telemóvel','912 345 678','inputmode="tel" data-fmt="tel"')}${f('email','Email','','type="email"')}
+    ${f('morada','Morada')}${f('alvara','Alvará ou certificado IMPIC (opcional)')}
+    ${f('iban','IBAN para pagamento (opcional)','PT50 0000 0000 …','data-fmt="iban" autocapitalize="characters"')}
+    <div class="field"><label>Logótipo (opcional)</label><input type="file" accept="image/*" onchange="logo(this)" style="padding-top:9px">${e.logo?`<img src="${e.logo}" style="max-height:40px;margin-top:8px">`:''}</div>
+  </div></div>
+  <div class="card"><div class="card-h"><h3>Predefinições</h3></div><div class="card-b grid g2">
+    <div class="field" style="grid-column:1/-1"><label>Os meus ofícios</label><div class="chips">${Object.keys(TRADES).map(t=>`<button class="chip ${myTrades().includes(t)?'on':''}" onclick="if(myTrades().length===1&&myTrades()[0]==='${t}'){toast('Escolhe pelo menos um ofício');return}toggleOficio('${t}');render()">${tIcon(t)}${t}</button>`).join('')}</div><div class="hint">O primeiro que escolheste abre por defeito nos orçamentos.</div></div>
+    ${f('validade','Validade padrão (dias)','30','inputmode="numeric" data-fmt="int"')}
+    <div class="field" style="grid-column:1/-1"><label>Condições que saem nos orçamentos</label><textarea oninput="S.empresa.condicoes=this.value;save()">${esc(e.condicoes)}</textarea></div>
+  </div></div>
+  <div class="card" id="backup"><div class="card-h"><h3>Cópia de segurança</h3></div><div class="card-b grid">
+    <div class="hint" style="font-size:13.5px">Os teus orçamentos ficam guardados só neste telemóvel. Faz uma cópia de vez em quando e guarda-a no WhatsApp, no email ou na nuvem. Se trocares de telemóvel, recuperas tudo com ela.</div>
+    <div class="hint"><b>Última cópia:</b> ${S.lastBackup?fmtDate(S.lastBackup):'nunca'}</div>
+    <div class="cr-act"><button class="btn btn-primary" onclick="backupGuardar()"><svg><use href="#i-down"/></svg>Fazer cópia</button>
+      <label class="btn btn-ghost" style="cursor:pointer">Recuperar cópia<input type="file" accept=".json,application/json" style="display:none" onchange="backupRecuperar(this)"></label></div>
+  </div></div></div>`;
+}
+function logo(inp,inOnb){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,300/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.empresa.logo=c.toDataURL('image/png');save();inOnb?renderOnb():render()};img.src=r.result};r.readAsDataURL(f)}
+
+/* ---------- LOCKED (bump / upsell) ---------- */
+function vLocked(v,id){
+  const p=PRODUCTS[id]; $('pageTitle').textContent=p.nome;
+  v.innerHTML=`<div class="card locked">
+    <div class="ic"><svg><use href="#i-lock"/></svg></div>
+    <h3>${p.nome}</h3><p>${p.desc}</p>
+    <ul>${p.itens.map(i=>`<li><svg><use href="#i-check"/></svg>${i}</li>`).join('')}</ul>
+    <div><button class="btn btn-primary" style="height:50px;padding:0 28px" onclick="comprar('${id}')">Desbloquear por ${p.preco}</button></div>
+    <div class="price">Pagamento único · acesso para sempre</div></div>`;
+}
+function comprar(id){
+  const u=CHECKOUT[id];
+  if(!u){toast('Pagamento ainda não disponível. Tenta mais tarde.');return}
+  try{localStorage.setItem('onh_compra',String(Date.now()))}catch(e){}
+  window.open(u+(u.includes('?')?'&':'?')+'email='+encodeURIComponent(S.user?.email||''),'_blank');
+}
+
+
+/* =========================================================
+   MÓDULOS (bump / upsell) — tudo corre no telemóvel, sem custos
+   ========================================================= */
+const CHECKOUT={contratos:'',medicao:'',calculadoras:'',voz:''}; // links Hotmart de cada módulo
+const MODS={contratos:vContratos,medicao:vMedicao,calculadoras:vCalc,voz:vVoz};
+const qLabel=o=>`${o.numero} · ${o.cliente.nome||'Sem cliente'} · ${eur(totalsOf(o).total)}`;
+const qSorted=()=>S.orcamentos.filter(o=>o.itens.length).slice().sort((a,b)=>(b.status==='ok')-(a.status==='ok')||b.data-a.data);
+function qSelect(cur,fn){const l=qSorted();return `<select onchange="${fn}(this.value)"><option value="">Escolhe um orçamento…</option>${l.map(o=>`<option value="${o.id}" ${cur===o.id?'selected':''}>${esc(qLabel(o))}${o.status==='ok'?' ✓ aceite':''}</option>`).join('')}</select>`}
+const noQuotes=t=>`<div class="card"><div class="empty"><svg><use href="#i-doc"/></svg><div>${t}</div><button class="btn btn-primary" style="margin-top:14px" onclick="D=null;go('novo')">Criar orçamento</button></div></div>`;
+function docHead(title,num,sub){const e=S.empresa;return `<div class="d-top"><div>${e.logo?`<img class="d-logo" src="${e.logo}">`:''}<div class="d-co">${esc(e.nome||'A tua empresa')}</div>
+  <div class="d-co-s">${[e.nif&&'NIF '+esc(e.nif),e.alvara&&'Alvará/Certificado '+esc(e.alvara)].filter(Boolean).join(' · ')}<br>${esc(e.morada)}<br>${[esc(e.telefone),esc(e.email)].filter(Boolean).join(' · ')}</div></div>
+  <div class="d-title"><div class="t">${title}</div><div class="n">${num}</div><div class="s">${sub}</div></div></div>`}
+async function pdfFromHtml(html){const el=document.createElement('div');el.innerHTML=html;
+  return await html2pdf().set({margin:0,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']},pagebreak:{mode:['css','legacy']}}).from(el.firstElementChild).outputPdf('blob')}
+function openDoc(html,name,msg,tel){
+  window._doc={html,name,msg,tel};
+  $('modalRoot').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <div class="modal-top"><h3>${esc(name)}</h3>
+      <button class="btn btn-sm btn-ghost" onclick="docPDF()"><svg><use href="#i-down"/></svg>PDF</button>
+      <button class="btn btn-sm btn-wa" onclick="docWA()"><svg><use href="#i-wa"/></svg>WhatsApp</button>
+      <button class="icon-btn" onclick="closeModal()"><svg><use href="#i-x"/></svg></button></div>
+    <div class="doc-wrap"><div id="docScale">${html}</div></div></div></div>`;
+  fitDoc();
+}
+async function docPDF(){const d=window._doc;if(!window.html2pdf){$('printArea').innerHTML=d.html;window.print();return}
+  toast('A gerar PDF…');const b=await pdfFromHtml(d.html);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=d.name+'.pdf';a.click()}
+async function docWA(){const d=window._doc;
+  if(window.html2pdf&&navigator.canShare){try{const b=await pdfFromHtml(d.html);const f=new File([b],d.name+'.pdf',{type:'application/pdf'});
+    if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:d.msg});return}}catch(e){if(e.name==='AbortError')return}}
+  const tel=(d.tel||'').replace(/\D/g,'');const n=tel.length===9?'351'+tel:tel;
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(d.msg)}`,'_blank');docPDF()}
+
+/* ---------- CONTRATOS ---------- */
+function vContratos(v){
+  const C=window._ct||(window._ct={oid:'',tipo:'contrato',inicio:'',prazo:'',local:'',ad:[{desc:'',valor:''}]});
+  if(!qSorted().length){v.innerHTML=noQuotes('Primeiro cria um orçamento. O contrato é preenchido com os dados dele.');return}
+  const o=S.orcamentos.find(x=>x.id===C.oid);
+  v.innerHTML=`<p class="hint" style="margin:0 0 14px;font-size:14px">Escolhe o orçamento e o contrato sai preenchido com o cliente, a obra, os trabalhos e o preço.</p>
+  <div class="grid" style="gap:16px">
+  <div class="card"><div class="card-h"><span class="step">1</span><h3>Orçamento</h3></div><div class="card-b grid">
+    <div class="field"><label>Orçamento</label>${qSelect(C.oid,'ctPick')}</div>
+    <div class="field"><label>Documento</label><div class="chips">
+      <button class="chip ${C.tipo==='contrato'?'on':''}" onclick="_ct.tipo='contrato';render()">Contrato de empreitada</button>
+      <button class="chip ${C.tipo==='adenda'?'on':''}" onclick="_ct.tipo='adenda';render()">Adenda: trabalhos a mais</button></div></div>
+  </div></div>
+  ${o?(C.tipo==='contrato'?`<div class="card"><div class="card-h"><span class="step">2</span><h3>Dados do contrato</h3></div><div class="card-b grid g2">
+    <div class="field"><label>Data de início</label><input type="date" value="${C.inicio}" oninput="_ct.inicio=this.value"></div>
+    <div class="field"><label>Prazo de execução</label><input value="${esc(C.prazo||o.prazo||'')}" placeholder="Ex.: 15 dias úteis" oninput="_ct.prazo=this.value"></div>
+    <div class="field" style="grid-column:1/-1"><label>Local da assinatura</label><input value="${esc(C.local)}" placeholder="Ex.: Lisboa" oninput="_ct.local=this.value"></div>
+  </div></div>`:`<div class="card"><div class="card-h"><span class="step">2</span><h3>Trabalhos a mais</h3></div><div class="card-b grid">
+    ${C.ad.map((a,i)=>`<div class="ad-row"><input value="${esc(a.desc)}" placeholder="Descrição do trabalho" oninput="_ct.ad[${i}].desc=this.value">
+      ${sfx(`<input value="${esc(a.valor)}" inputmode="decimal" data-fmt="money" placeholder="0,00" oninput="_ct.ad[${i}].valor=this.value">`,'€')}
+      <button class="icon-btn" onclick="_ct.ad.splice(${i},1);if(!_ct.ad.length)_ct.ad.push({desc:'',valor:''});render()"><svg><use href="#i-trash"/></svg></button></div>`).join('')}
+    <div><button class="btn btn-sm btn-ghost" onclick="_ct.ad.push({desc:'',valor:''});render()"><svg><use href="#i-plus"/></svg>Outro trabalho</button></div>
+    <div class="hint">O IVA segue o mesmo regime do orçamento (${esc((IVA_OPTS.find(x=>x.id===o.iva)||IVA_OPTS[0]).label)}).</div>
+  </div></div>`)+`<button class="btn btn-primary btn-block" style="height:52px" onclick="ctGerar()"><svg><use href="#i-contract"/></svg>${C.tipo==='contrato'?'Gerar contrato':'Gerar adenda'}</button>`:''}
+  </div>`;
+}
+function ctPick(id){_ct.oid=id;const o=S.orcamentos.find(x=>x.id===id);if(o)_ct.prazo=o.prazo||'';render()}
+function ctGerar(){
+  const C=_ct,o=S.orcamentos.find(x=>x.id===C.oid),e=S.empresa,t=totalsOf(o),iva=t.iva;
+  const ivaTxt=iva.id==='none'?'':iva.rate?`, acrescido de IVA à taxa de ${iva.rate*100}% (${eur(t.vIva)})`:iva.id==='auto'?', sem IVA por aplicação da autoliquidação':', isento de IVA nos termos do artigo 53.º do CIVA';
+  const parteA=`<b>${esc(e.nome||'—')}</b>${e.nif?`, NIF ${esc(e.nif)}`:''}${e.morada?`, com morada em ${esc(e.morada)}`:''}${e.alvara?`, titular do alvará/certificado ${esc(e.alvara)}`:''}, adiante designado <b>Empreiteiro</b>`;
+  const parteB=`<b>${esc(o.cliente.nome||'—')}</b>${o.cliente.nif?`, NIF ${esc(o.cliente.nif)}`:''}${o.cliente.morada?`, com morada em ${esc(o.cliente.morada)}`:''}, adiante designado <b>Dono da Obra</b>`;
+  const hoje=fmtDate(Date.now()), local=C.local||'____________';
+  const sign=`<p style="margin-top:26px">${esc(local)}, ${hoje}</p><div class="d-sign"><div>O Empreiteiro<br>${esc(e.nome||'')}</div><div>O Dono da Obra<br>${esc(o.cliente.nome||'')}</div></div>`;
+  const foot=`<div class="d-foot">Modelo de contrato orientativo. Em caso de dúvida, confirme o texto com um jurista.</div>`;
+  let html,name,msg;
+  if(C.tipo==='contrato'){
+    const cl=[
+      ['Objeto',`O Empreiteiro obriga-se a executar, para o Dono da Obra, os trabalhos descritos no orçamento n.º ${o.numero}, de ${fmtDate(o.data)}, que faz parte integrante deste contrato${o.obra?`, relativos a: ${esc(o.obra)}`:''}${o.cliente.morada?`, no local ${esc(o.cliente.morada)}`:''}.`],
+      ['Preço',`Pela execução dos trabalhos, o Dono da Obra paga ao Empreiteiro o valor de ${eur(t.base)}${ivaTxt}, num total de <b>${eur(t.total)}</b>.`],
+      ['Pagamento',o.condicoes?esc(o.condicoes).replace(/\n/g,'<br>'):'O pagamento é feito nas condições acordadas no orçamento.'],
+      ['Prazo',`Os trabalhos iniciam-se em ${C.inicio?fmtDate(C.inicio):'data a combinar entre as partes'}${C.prazo?` e têm um prazo de execução de ${esc(C.prazo)}`:''}. O prazo pode ser prorrogado por motivos não imputáveis ao Empreiteiro, nomeadamente condições meteorológicas, falta de acesso à obra ou trabalhos a mais.`],
+      ['Trabalhos a mais',`Qualquer trabalho não previsto no orçamento só é executado depois de acordado por escrito entre as partes, com o respetivo preço, em adenda a este contrato.`],
+      ['Obrigações do Empreiteiro',`Executar os trabalhos de acordo com as regras da arte e a legislação aplicável, manter a obra limpa e arrumada durante a execução e informar o Dono da Obra de qualquer situação que possa afetar o prazo ou o preço.`],
+      ['Obrigações do Dono da Obra',`Garantir o acesso ao local, disponibilizar água e eletricidade necessárias aos trabalhos e efetuar os pagamentos nas datas acordadas.`],
+      ['Garantia',`Os trabalhos executados beneficiam da garantia prevista na lei aplicável. O Dono da Obra deve comunicar por escrito qualquer defeito logo que o detete.`],
+      ['Litígios',`Para qualquer questão emergente deste contrato, as partes tentam primeiro uma solução por acordo. Não sendo possível, é competente o tribunal da comarca do local da obra.`],
+    ];
+    html=`<div class="doc">${docHead('CONTRATO','de empreitada',`Ref.: ${o.numero}<br>Data: ${hoje}`)}
+      <div class="d-legal"><p>Entre ${parteA},<br>e ${parteB},<br>é celebrado o presente contrato de empreitada, que se rege pelas cláusulas seguintes:</p>
+      ${cl.map((c,i)=>`<h4>Cláusula ${i+1}.ª · ${c[0]}</h4><p>${c[1]}</p>`).join('')}
+      <p>Feito em dois exemplares, ficando um com cada parte.</p>${sign}</div>${foot}</div>`;
+    name='Contrato '+o.numero; msg=`Olá ${o.cliente.nome||''}, segue o contrato da obra (orçamento ${o.numero}) para assinatura.\n${e.nome||''}`;
+  }else{
+    const it=C.ad.filter(a=>a.desc.trim()&&num(a.valor));
+    if(!it.length){toast('Escreve pelo menos um trabalho com valor');return}
+    o.adendas=o.adendas||[];const n=o.adendas.length+1;
+    const sub=it.reduce((a,x)=>a+num(x.valor),0),vi=sub*(iva.rate||0);
+    o.adendas.push({n,data:Date.now(),itens:it});save();
+    html=`<div class="doc">${docHead('ADENDA',`n.º ${n} ao ${o.numero}`,`Data: ${hoje}`)}
+      <div class="d-legal"><p>Entre ${parteA},<br>e ${parteB},<br>é acordada a execução dos seguintes trabalhos a mais, não incluídos no orçamento n.º ${o.numero}:</p></div>
+      <table><thead><tr><th>Descrição</th><th class="r">Valor</th></tr></thead><tbody>${it.map(a=>`<tr><td>${esc(a.desc)}</td><td class="r">${eur(num(a.valor))}</td></tr>`).join('')}</tbody></table>
+      <div class="d-sum"><table><tr><td>Subtotal</td><td class="r">${eur(sub)}</td></tr>${iva.rate?`<tr><td>IVA ${iva.rate*100}%</td><td class="r">${eur(vi)}</td></tr>`:''}<tr class="g"><td>TOTAL</td><td class="r">${eur(sub+vi)}</td></tr></table></div>
+      <div class="d-legal"><p>Estes trabalhos são pagos nas mesmas condições do orçamento inicial e podem prolongar o prazo de execução no tempo necessário à sua realização. Mantêm-se todas as restantes condições acordadas.</p>${sign}</div>${foot}</div>`;
+    name=`Adenda ${n} ${o.numero}`; msg=`Olá ${o.cliente.nome||''}, segue a adenda com os trabalhos a mais (${eur(sub+vi)}) para aprovação.\n${e.nome||''}`;
+    C.ad=[{desc:'',valor:''}];
+  }
+  openDoc(html,name,msg,o.cliente.tel);
+}
+
+/* ---------- AUTO DE MEDIÇÃO ---------- */
+function vMedicao(v){
+  const M=window._md||(window._md={oid:'',pct:[]});
+  if(!qSorted().length){v.innerHTML=noQuotes('Primeiro cria um orçamento. A medição usa os trabalhos dele.');return}
+  const o=S.orcamentos.find(x=>x.id===M.oid);
+  let body='';
+  if(o){
+    const prev=mdPrev(o), t=totalsOf(o), fator=t.sub?t.base/t.sub:1;
+    if(M.pct.length!==o.itens.length)M.pct=prev.slice();
+    const lt=i=>num(i.qtd)*num(i.preco);
+    const acum=o.itens.reduce((a,it,ix)=>a+lt(it)*M.pct[ix]/100,0)*fator, ant=o.itens.reduce((a,it,ix)=>a+lt(it)*prev[ix]/100,0)*fator, este=acum-ant;
+    body=`<div class="card"><div class="card-h"><span class="step">2</span><h3>Quanto está feito?</h3></div><div class="card-b">
+      <div class="hint" style="margin-bottom:10px">Põe a percentagem total já executada de cada trabalho (desde o início da obra).</div>
+      ${o.itens.map((it,ix)=>`<div class="md-row"><div class="d"><b>${esc(it.desc||'Sem descrição')}</b><small>${eur(lt(it))}${prev[ix]?` · já medido ${FMT.qty(String(prev[ix]))}%`:''}</small></div>
+        ${sfx(`<input value="${FMT.qty(String(M.pct[ix]))}" inputmode="decimal" data-fmt="pct" oninput="_md.pct[${ix}]=Math.max(${prev[ix]},Math.min(100,num(this.value)));mdUpd()">`,'%')}
+        <button class="chip ${M.pct[ix]===100?'on':''}" onclick="_md.pct[${ix}]=100;render()">100%</button></div>`).join('')}
+      <div class="totals" id="mdTot" style="margin-top:14px">${mdTotHtml(acum,ant,este,o)}</div>
+    </div></div>
+    <button class="btn btn-primary btn-block" style="height:52px" onclick="mdGerar()"><svg><use href="#i-ruler"/></svg>Gerar auto n.º ${(o.autos||[]).length+1}</button>
+    ${(o.autos||[]).length?`<div class="card"><div class="card-h"><h3>Autos anteriores</h3></div><div class="list">${o.autos.map((a,i)=>`<div class="row" onclick="mdVer(${i})"><div class="avatar" style="background:var(--orange-l);color:var(--orange-d)">${a.n}</div><div><div class="t">Auto n.º ${a.n}</div><div class="s">${fmtDate(a.data)}</div></div><div class="amt">${eur(a.valor)}</div></div>`).join('')}</div></div>`:''}`;
+  }
+  v.innerHTML=`<p class="hint" style="margin:0 0 14px;font-size:14px">Regista o que já foi feito e cobra a obra por fases. O cliente recebe um PDF com o que foi executado e o valor a pagar.</p>
+  <div class="grid" style="gap:16px"><div class="card"><div class="card-h"><span class="step">1</span><h3>Orçamento</h3></div><div class="card-b"><div class="field"><label>Orçamento da obra</label>${qSelect(M.oid,'mdPick')}</div></div></div>${body}</div>`;
+}
+function mdPrev(o){const a=(o.autos||[]).slice(-1)[0];return o.itens.map((_,i)=>a&&a.pct[i]!=null?a.pct[i]:0)}
+function mdPick(id){_md.oid=id;_md.pct=[];render()}
+function mdTotHtml(acum,ant,este,o){const iva=totalsOf(o).iva;const vi=este*(iva.rate||0);return `<div class="l"><span>Executado até hoje</span><span>${eur(acum)}</span></div>
+  <div class="l"><span>Já medido antes</span><span>− ${eur(ant)}</span></div>${iva.rate?`<div class="l"><span>IVA ${iva.rate*100}%</span><span>${eur(vi)}</span></div>`:''}
+  <div class="l grand"><span>A pagar neste auto</span><span>${eur(este+vi)}</span></div>`}
+function mdCalc(o,pct,prev){const t=totalsOf(o),f=t.sub?t.base/t.sub:1,lt=i=>num(i.qtd)*num(i.preco);
+  const acum=o.itens.reduce((a,it,ix)=>a+lt(it)*pct[ix]/100,0)*f,ant=o.itens.reduce((a,it,ix)=>a+lt(it)*prev[ix]/100,0)*f;return {acum,ant,este:acum-ant,total:t.base}}
+function mdUpd(){const o=S.orcamentos.find(x=>x.id===_md.oid);const c=mdCalc(o,_md.pct,mdPrev(o));$('mdTot').innerHTML=mdTotHtml(c.acum,c.ant,c.este,o)}
+function mdGerar(){
+  const o=S.orcamentos.find(x=>x.id===_md.oid),prev=mdPrev(o),c=mdCalc(o,_md.pct,prev);
+  if(c.este<=0.004){toast('Aumenta a percentagem de pelo menos um trabalho');return}
+  o.autos=o.autos||[];const iva=totalsOf(o).iva;
+  o.autos.push({n:o.autos.length+1,data:Date.now(),pct:_md.pct.slice(),prev,valor:c.este*(1+(iva.rate||0))});save();
+  mdVer(o.autos.length-1);
+}
+function mdVer(i){
+  const o=S.orcamentos.find(x=>x.id===_md.oid),a=o.autos[i],e=S.empresa,c=mdCalc(o,a.pct,a.prev),iva=totalsOf(o).iva,vi=c.este*(iva.rate||0),lt=x=>num(x.qtd)*num(x.preco);
+  const html=`<div class="doc">${docHead('AUTO DE MEDIÇÃO',`n.º ${a.n} · ${o.numero}`,`Data: ${fmtDate(a.data)}`)}
+    <div class="d-boxes"><div class="d-box"><div class="h">Cliente</div><div class="b">${esc(o.cliente.nome||'—')}</div>${o.cliente.nif?'NIF '+esc(o.cliente.nif)+'<br>':''}${esc(o.cliente.tel)}</div>
+    <div class="d-box"><div class="h">Obra</div><div class="b">${esc(o.obra||'—')}</div>${esc(o.cliente.morada)}</div></div>
+    <table><thead><tr><th>Trabalho</th><th class="r">Valor orçado</th><th class="r">Anterior</th><th class="r">Acumulado</th><th class="r">Este auto</th></tr></thead><tbody>
+    ${o.itens.map((it,ix)=>`<tr><td>${esc(it.desc)}</td><td class="r">${eur(lt(it))}</td><td class="r">${FMT.qty(String(a.prev[ix]))}%</td><td class="r">${FMT.qty(String(a.pct[ix]))}%</td><td class="r">${eur(lt(it)*(a.pct[ix]-a.prev[ix])/100)}</td></tr>`).join('')}</tbody></table>
+    <div class="d-sum"><table><tr><td>Obra executada</td><td class="r">${c.total?FMT.qty(String(Math.round(c.acum/c.total*1000)/10)):0}%</td></tr>
+      <tr><td>Executado acumulado</td><td class="r">${eur(c.acum)}</td></tr><tr><td>Medido anteriormente</td><td class="r">− ${eur(c.ant)}</td></tr>
+      ${num(o.desconto)?`<tr><td colspan="2" style="font-size:10.5px;color:#7A8497">Valores já com o desconto de ${num(o.desconto)}%</td></tr>`:''}
+      ${iva.rate?`<tr><td>IVA ${iva.rate*100}%</td><td class="r">${eur(vi)}</td></tr>`:''}<tr class="g"><td>A PAGAR</td><td class="r">${eur(c.este+vi)}</td></tr></table></div>
+    ${e.iban?`<div class="d-note"><div class="h">Pagamento</div>IBAN ${esc(e.iban)}</div>`:''}
+    <div class="d-sign"><div>${esc(e.nome||'O prestador')}</div><div>Visto do cliente (data e assinatura)</div></div>
+    <div class="d-foot">Este documento é um auto de medição e não serve de fatura.</div></div>`;
+  openDoc(html,`Auto ${a.n} ${o.numero}`,`Olá ${o.cliente.nome||''}, segue o auto de medição n.º ${a.n} da obra (${o.numero}): valor a pagar ${eur(c.este+vi)}.\n${e.nome||''}`,o.cliente.tel);
+}
+
+/* ---------- CALCULADORAS ---------- */
+const CALCS=[
+ {id:'tinta',t:'Tinta',i:'t-paint-roller',f:[['area','Área a pintar','m²',''],['demaos','Demãos','×',2],['rend','Rendimento da tinta','m²/L',10],['lata','Tamanho da lata','L',15],['q','Margem','%',10]],
+  r:v=>{const l=v.area*v.demaos/(v.rend||1)*(1+v.q/100),n=Math.ceil(l/(v.lata||1));return {big:`${n} lata${n>1?'s':''}`,sub:`${FMT.qty(String(Math.round(l*10)/10))} litros de ${FMT.qty(String(v.lata))} L`,lines:[{desc:`Tinta (lata ${FMT.qty(String(v.lata))} L)`,qtd:n,un:'un'}]}}},
+ {id:'azulejo',t:'Azulejo / piso',i:'t-grid-3x3',f:[['area','Área','m²',''],['caixa','m² por caixa','m²',1.44],['q','Margem de quebra','%',10]],
+  r:v=>{const a=v.area*(1+v.q/100),n=Math.ceil(a/(v.caixa||1));return {big:`${n} caixa${n>1?'s':''}`,sub:`${FMT.qty(String(Math.round(a*100)/100))} m² com quebra`,lines:[{desc:'Azulejo / pavimento',qtd:n,un:'un'}]}}},
+ {id:'cola',t:'Cimento-cola',i:'t-brick-wall',f:[['area','Área','m²',''],['cons','Consumo','kg/m²',5],['saco','Saco','kg',25],['q','Margem','%',5]],
+  r:v=>{const kg=v.area*v.cons*(1+v.q/100),n=Math.ceil(kg/(v.saco||1));return {big:`${n} saco${n>1?'s':''}`,sub:`${FMT.qty(String(Math.round(kg)))} kg`,lines:[{desc:`Cimento-cola (saco ${FMT.qty(String(v.saco))} kg)`,qtd:n,un:'un'}]}}},
+ {id:'pladur',t:'Pladur',i:'t-layers-2',f:[['area','Área da parede ou teto','m²',''],['faces','Faces com placa','×',2],['placa','m² por placa','m²',3],['q','Margem','%',10]],
+  r:v=>{const p=Math.ceil(v.area*v.faces/(v.placa||1)*(1+v.q/100)),perf=Math.ceil(v.area*2.2/3*(1+v.q/100)),par=Math.ceil(v.area*v.faces*25/1000);
+   return {big:`${p} placa${p>1?'s':''}`,sub:`+ ${perf} perfis de 3 m · ${par} caixa${par>1?'s':''} de parafusos (1000)`,lines:[{desc:'Placa de gesso cartonado',qtd:p,un:'un'},{desc:'Perfil metálico 3 m',qtd:perf,un:'un'},{desc:'Parafusos (caixa 1000)',qtd:par,un:'un'}]}}},
+ {id:'betao',t:'Betão',i:'t-hammer',f:[['comp','Comprimento','m',''],['larg','Largura','m',''],['esp','Espessura','cm',10],['q','Margem','%',5]],
+  r:v=>{const m3=v.comp*v.larg*v.esp/100*(1+v.q/100),c=Math.ceil(m3*350/25),ar=Math.round(m3*.5*100)/100,br=Math.round(m3*.8*100)/100;
+   return {big:`${FMT.qty(String(Math.round(m3*100)/100))} m³`,sub:`${c} sacos de cimento 25 kg · ${FMT.qty(String(ar))} m³ de areia · ${FMT.qty(String(br))} m³ de brita`,lines:[{desc:'Cimento (saco 25 kg)',qtd:c,un:'un'},{desc:'Areia',qtd:ar,un:'m³'},{desc:'Brita',qtd:br,un:'m³'}]}}},
+];
+function vCalc(v){
+  const K=window._calc||(window._calc={id:'tinta',v:{}}),c=CALCS.find(x=>x.id===K.id);
+  const vals={};c.f.forEach(([k,,,d])=>{const s=K.v[c.id+k];vals[k]=num(s!=null?s:d)});
+  const ready=c.f.every(([k,,,d])=>d!==''||num(K.v[c.id+k])>0), r=ready?c.r(vals):null;
+  v.innerHTML=`<div class="chips" style="margin-bottom:14px">${CALCS.map(x=>`<button class="chip ${x.id===K.id?'on':''}" onclick="_calc.id='${x.id}';render()"><svg class="ticon"><use href="#${x.i}"/></svg>${x.t}</button>`).join('')}</div>
+  <div class="grid" style="gap:16px"><div class="card"><div class="card-b grid g2">
+    ${c.f.map(([k,l,u,d])=>`<div class="field"><label>${l}</label>${sfx(`<input value="${esc(K.v[c.id+k]!=null?K.v[c.id+k]:FMT.qty(String(d)))}" inputmode="decimal" data-fmt="qty" placeholder="0" oninput="_calc.v['${c.id+k}']=this.value;calcUpd()">`,u)}</div>`).join('')}
+  </div></div>
+  <div class="card calc-res" id="calcRes">${calcRes(r)}</div></div>`;
+}
+function calcRes(r){if(!r)return `<div class="cr-empty">Preenche as medidas para ver quanto comprar.</div>`;
+  const cur=D&&D.itens&&route!=='novo'?(D.numero||D.cliente?.nome||'em curso'):'';
+  return `<div class="cr-big">${r.big}</div><div class="cr-sub">${r.sub}</div>
+  <div class="cr-act"><button class="btn btn-primary" onclick="calcAdd(true)"><svg><use href="#i-plus"/></svg>Novo orçamento</button>
+  ${D&&D.itens?`<button class="btn btn-ghost" onclick="calcAdd(false)">Juntar ao ${esc(D.numero||'orçamento em curso')}</button>`:''}</div>`}
+function calcCur(){const K=_calc,c=CALCS.find(x=>x.id===K.id),vals={};c.f.forEach(([k,,,d])=>{const s=K.v[c.id+k];vals[k]=num(s!=null?s:d)});const ok=c.f.every(([k,,,d])=>d!==''||num(K.v[c.id+k])>0);return ok?c.r(vals):null}
+function calcUpd(){$('calcRes').innerHTML=calcRes(calcCur())}
+function matPrice(desc){const m=S.catalogo.find(c=>c.desc===desc);return m?m.preco:''}
+function addLines(lines,novo,tipo){
+  if(novo||!D||!D.itens){D=newDraft();editId=null}
+  lines.forEach(l=>D.itens.push({tipo:tipo||l.tipo||'mat',of:D.oficio,desc:l.desc,qtd:FMT.qty(String(l.qtd)),un:l.un,preco:l.preco!=null&&l.preco!==''?l.preco:matPrice(l.desc)}));
+  const id=D._new?null:D.id;route='novo';editId=id;render();window.scrollTo(0,0);
+  toast(`${lines.length} linha${lines.length>1?'s':''} no orçamento. Põe os preços e guarda.`);
+}
+function calcAdd(novo){const r=calcCur();if(r)addLines(r.lines,novo,'mat')}
+
+/* ---------- VOZ (ditado do teclado / navegador, grátis) ---------- */
+const NUMW={zero:0,um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezasseis:16,dezesseis:16,dezassete:17,dezessete:17,dezoito:18,dezanove:19,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900,mil:1000,meio:.5,meia:.5};
+function wordsToNum(s){
+  return s.replace(/\b((?:zero|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|qu?atorze|catorze|quinze|deze?s?s?eis|dezas?sete|dezessete|dezoito|dezanove|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos|mil)(?:\s+e\s+(?:um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|qu?atorze|catorze|quinze|deze?s?s?eis|dezas?sete|dezessete|dezoito|dezanove|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos))*)\b/g,m=>{
+    let tot=0,cur=0;m.split(/\s+e\s+|\s+/).forEach(w=>{const n=NUMW[w];if(n==null)return;if(n===1000){tot+=(cur||1)*1000;cur=0}else cur+=n});return String(tot+cur)});
+}
+const UNIT_RX=[[/\b(metros?\s+quadrados?|m2|m²)\b/g,' m² '],[/\b(metros?\s+c[uú]bicos?|m3|m³)\b/g,' m³ '],[/\b(metros?\s+lineares?|metros?\s+corridos?)\b/g,' ml '],
+  [/\b(unidades?|pe[cç]as?|pontos?)\b/g,' un '],[/\b(horas?)\b/g,' h '],[/\b(dias?)\b/g,' dia '],[/\b(quilos?|kg)\b/g,' kg '],[/\b(euros?)\b/g,' € ']];
+function vozParse(txt){
+  let s=' '+txt.toLowerCase().replace(/\s+/g,' ')+' ';
+  s=wordsToNum(s);
+  s=s.replace(/(\d)\s*,\s*(\d)/g,'$1#$2'); // decimais
+  UNIT_RX.forEach(([r,u])=>s=s.replace(r,u));
+  s=s.replace(/\b(\d+(?:[#.]\d+)?)\s*(metros?|m)\b(?!\s*[²³])/g,'$1 m? ');
+  const parts=s.split(/[;\n]|,|\.\s|\s+e\s+(?=[a-zà-ú])|\s+depois\s+|\s+mais\s+(?=[a-zà-ú])/).map(x=>x.trim()).filter(Boolean);
+  const all=[];Object.keys(TRADES).forEach(t=>catFor(t).forEach(c=>all.push({...c,of:t})));
+  const stop=new Set(['de','da','do','das','dos','a','o','e','em','com','para','por','no','na','um','uma','os','as','ao','à']);
+  const words=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>2&&!stop.has(w));
+  const out=[];
+  parts.forEach(p=>{
+    const n=x=>parseFloat(x.replace('#','.'));
+    let preco=null,m=p.match(/(?:a|por|ao|cada)?\s*(\d+(?:[#.]\d+)?)\s*€(?:\s*(?:o|a|por|cada)\s*(?:m²|ml|m³|un|h|dia|kg|m\?|metro|unidade))?/);
+    if(m){preco=n(m[1]);p=p.replace(m[0],' ')}
+    let qtd=null,un=null;const q=p.match(/(\d+(?:[#.]\d+)?)\s*(m²|m³|ml|un|h|dia|kg|m\?)?/);
+    if(q){qtd=n(q[1]);un=q[2]||null;p=p.replace(q[0],' ')}
+    const tk=p.split(/\s+/).filter(Boolean),EDGE=new Set(['a','por','ao','cada','de','o','um','uma','e','com','€','vg','euros','euro']);
+    while(tk.length&&EDGE.has(tk[tk.length-1]))tk.pop();while(tk.length&&EDGE.has(tk[0]))tk.shift();
+    let desc=tk.join(' ');
+    if(!desc&&!qtd&&!preco)return;
+    const isMat=/\bmateri(al|ais)\b/.test(desc);
+    const dw=words(desc);let best=null,bs=0;
+    if(dw.length)all.forEach(c=>{const cw=words(c.desc);const hit=dw.filter(w=>cw.some(x=>x.startsWith(w.slice(0,5))||w.startsWith(x.slice(0,5)))).length;const sc=hit/Math.max(dw.length,1)+hit/cw.length*.5;if(hit&&sc>bs){bs=sc;best=c}});
+    if(best&&bs<.5)best=null;
+    if(un==='m?')un=best?best.un:'ml';
+    if(isMat&&qtd!=null&&preco==null&&!un){preco=qtd;qtd=1}
+    out.push({tipo:isMat?'mat':'mo',of:best?best.of:null,desc:best?best.desc:(desc?desc[0].toUpperCase()+desc.slice(1):'Trabalho'),qtd:qtd??1,un:un||(best?best.un:(isMat?'vg':'un')),preco:preco!=null?String(preco).replace('.',','):(best?best.preco:''),match:!!best});
+  });
+  return out;
+}
+function vVoz(v){
+  const V=window._voz||(window._voz={txt:'',res:null});
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  v.innerHTML=`<div class="grid" style="gap:16px">
+  <div class="card"><div class="card-b grid">
+    <div class="voz-tip"><svg><use href="#i-mic"/></svg><div><b>Toca no campo e depois no microfone do teclado.</b><br>Diz cada trabalho com a quantidade e o preço. Se não disseres o preço, usamos o teu preço guardado.</div></div>
+    <div class="voz-ex">Ex.: <i>“Reboco de paredes 20 metros quadrados a 15 euros, pintura de tetos 40 metros, material 300 euros”</i></div>
+    <textarea id="vozTxt" rows="5" placeholder="Fala ou escreve aqui…" oninput="_voz.txt=this.value">${esc(V.txt)}</textarea>
+    <div class="cr-act">${SR?`<button class="btn btn-ghost" id="vozMic" onclick="vozOuvir()"><svg><use href="#i-mic"/></svg>Ouvir</button>`:''}
+      <button class="btn btn-primary" onclick="_voz.res=vozParse(_voz.txt);render()">Montar orçamento</button></div>
+  </div></div>
+  ${V.res?(V.res.length?`<div class="card"><div class="card-h"><h3>Percebi isto</h3></div><div class="list">${V.res.map((r,i)=>`<div class="row" style="cursor:default"><div class="avatar" style="background:${r.match?'var(--orange-l)':'var(--bg)'};color:var(--orange-d)">${i+1}</div>
+      <div><div class="t">${esc(r.desc)}</div><div class="s">${r.tipo==='mat'?'Material · ':''}${FMT.qty(String(r.qtd))} ${esc(r.un)} × ${r.preco!==''?eur(num(r.preco)):'<b style="color:var(--bad)">sem preço</b>'}</div></div>
+      <div class="amt">${eur(num(r.qtd)*num(r.preco))}</div><button class="icon-btn" onclick="_voz.res.splice(${i},1);render()"><svg><use href="#i-trash"/></svg></button></div>`).join('')}</div>
+    <div class="card-b"><div class="cr-act"><button class="btn btn-primary" onclick="vozCriar(true)"><svg><use href="#i-plus"/></svg>Criar orçamento</button>
+      ${D&&D.itens?`<button class="btn btn-ghost" onclick="vozCriar(false)">Juntar ao ${esc(D.numero||'orçamento em curso')}</button>`:''}</div>
+      <div class="hint" style="margin-top:8px">Depois revês tudo no orçamento antes de enviar.</div></div></div>`
+    :`<div class="card"><div class="empty">Não percebi nenhum trabalho. Tenta: <i>“pintura de paredes 30 metros a 8 euros”</i>.</div></div>`):''}
+  </div>`;
+}
+function vozCriar(novo){const r=_voz.res;addLines(r.map(x=>({...x})),novo);_voz.res=null;_voz.txt=''}
+function vozOuvir(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+  const rec=new SR();rec.lang='pt-PT';rec.interimResults=false;rec.continuous=false;const b=$('vozMic');
+  rec.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join(' ');_voz.txt=(_voz.txt?_voz.txt+', ':'')+t;$('vozTxt').value=_voz.txt};
+  rec.onerror=()=>toast('Não deu para ouvir. Usa o microfone do teclado.');rec.onend=()=>{if(b){b.classList.remove('rec');b.lastChild.textContent='Ouvir'}};
+  try{rec.start();b.classList.add('rec');b.lastChild.textContent='A ouvir…'}catch(e){toast('Usa o microfone do teclado')}
+}
+
+/* ---------- CÓPIA DE SEGURANÇA ---------- */
+async function backupGuardar(){
+  const data={app:'orcamento-na-hora',v:1,data:Date.now(),S:{...S,user:undefined}};
+  const name=`orcamento-na-hora-copia-${new Date().toISOString().slice(0,10)}.json`;
+  const f=new File([JSON.stringify(data)],name,{type:'application/json'});
+  S.lastBackup=Date.now();save();
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Cópia de segurança'});toast('Cópia criada');render();return}}catch(e){if(e.name==='AbortError'){return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();toast('Cópia guardada nas transferências');render();
+}
+function backupRecuperar(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{
+  try{const d=JSON.parse(r.result);if(d.app!=='orcamento-na-hora'||!d.S)throw 0;
+    if(!confirm(`Recuperar a cópia de ${fmtDate(d.data)}? Os dados atuais deste telemóvel são substituídos.`))return;
+    const user=S.user,unl=S.unlocks;S={...S,...d.S,user,unlocks:unl};save();D=null;toast('Cópia recuperada');go('inicio');
+  }catch(e){toast('Este ficheiro não é uma cópia do Orçamento na Hora')}};r.readAsText(f);inp.value=''}
+
+
+/* ---------- ONBOARDING (primeira entrada) ---------- */
+const TRADE_ICON={"Pedreiro": "t-brick-wall", "Pintor": "t-paint-roller", "Eletricista": "t-zap", "Canalizador": "t-droplets", "Pladur": "t-layers-2", "Ladrilhador": "t-grid-3x3", "Faz-tudo": "t-wrench", "Carpinteiro": "t-hammer"};
+const tIcon=t=>`<svg class="ticon"><use href="#${TRADE_ICON[t]||'t-wrench'}"/></svg>`;
+let ob={step:0,slide:0};
+const PAY_OPTS=['50% na adjudicação e 50% na conclusão da obra.','30% na adjudicação, 40% a meio da obra e 30% na conclusão.','Pagamento total na conclusão da obra.','Pagamento total na aceitação do orçamento.'];
+const PAY_LABEL=['50% + 50%','30% + 40% + 30%','Tudo no fim','Tudo no início'];
+const EXTRA_COND=['Não inclui trabalhos não descritos neste orçamento.','Trabalhos adicionais serão orçamentados à parte.','Materiais incluídos conforme descrito.','Inclui limpeza final e remoção de entulho.'];
+const EXTRA_LABEL=['Só o que está descrito','Extras à parte','Materiais incluídos','Limpeza incluída'];
+function condLines(){return S.empresa.condicoes.split('\n').filter(l=>l.trim())}
+function setPay(i){let l=condLines().filter(x=>!PAY_OPTS.includes(x));S.empresa.condicoes=[PAY_OPTS[i],...l].join('\n');save();renderOnb()}
+function togCond(i){let l=condLines();const c=EXTRA_COND[i];l=l.includes(c)?l.filter(x=>x!==c):[...l,c];S.empresa.condicoes=l.join('\n');save();renderOnb()}
+const OB_STEPS=5;
+function startOnb(step=0){ob={step,slide:0};$('onb').classList.remove('hidden');renderOnb()}
+function endOnb(goto){S.empresa.onboarded=true;save();$('onb').classList.add('hidden');$('onb').innerHTML='';go(goto||'inicio')}
+function obNext(){if(ob.step===0&&!myTrades().length){toast('Escolhe pelo menos um ofício');return}
+  if(ob.step===1&&!S.empresa.nome.trim()){toast('Escreve o teu nome ou da empresa');return}
+  ob.step++;ob.slide=0;renderOnb();$('onb').scrollTo(0,0)}
+function obBack(){if(ob.step===4&&ob.slide>0){ob.slide--;renderOnb();return}if(ob.step>0){ob.step--;renderOnb()}}
+function renderOnb(){
+  const e=S.empresa, prog=`<div class="ob-prog">${[0,1,2,3,4].map(i=>`<i class="${i<=ob.step?'on':''}"></i>`).join('')}</div>`;
+  const top=(k,h,p)=>`<div class="ob-top">${prog}<div class="k">${k}</div><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>`;
+  const back=ob.step>0?`<button class="btn btn-ghost" style="flex:0 0 52px;padding:0" onclick="obBack()" aria-label="Voltar"><svg><use href="#i-backarrow"/></svg></button>`:'';
+  let h='';
+  if(ob.step===0){
+    h=top('Passo 1 de 5','Olá! Que trabalhos fazes?','Escolhe todos os que fazes. A aplicação já vem com os trabalhos e unidades de cada um.')+
+    `<div class="ob-body"><div class="trades">${Object.keys(TRADES).map(t=>`<button class="trade ${myTrades().includes(t)?'on':''}" onclick="toggleOficio('${t}');renderOnb()">${myTrades().includes(t)?`<span class="tick"><svg><use href="#i-check"/></svg></span>`:''}<span class="em">${tIcon(t)}</span>${t}</button>`).join('')}</div>
+    <p class="hint" style="text-align:center;margin-top:14px">${myTrades().length?`<b>${myTrades().length} escolhido${myTrades().length>1?'s':''}</b> · `:''}Podes escolher vários e mudar depois.</p></div>
+    <div class="ob-foot"><button class="btn btn-primary" onclick="obNext()">Continuar</button></div>`;
+  }
+  if(ob.step===1){
+    const f=(k,l,ph,ex='')=>`<div class="field"><label>${l}</label><input value="${esc(e[k])}" placeholder="${ph}" ${ex} oninput="S.empresa.${k}=this.value;save()"></div>`;
+    h=top('Passo 2 de 5','Os teus dados','Aparecem no topo de cada orçamento. Só o nome é obrigatório.')+
+    `<div class="ob-body"><div class="card"><div class="card-b grid">
+      ${f('nome','O teu nome ou da empresa','Ex.: João Silva Remodelações')}
+      ${f('telefone','Telemóvel','912 345 678','inputmode="tel" data-fmt="tel"')}
+      ${f('nif','NIF (opcional)','123 456 789','inputmode="numeric" data-fmt="nif"')}
+      <div class="field"><label>Logótipo (opcional)</label><input type="file" accept="image/*" onchange="logo(this,true)" style="padding-top:9px">${e.logo?`<img src="${e.logo}" style="max-height:44px;margin-top:10px">`:''}</div>
+    </div></div></div>
+    <div class="ob-foot">${back}<button class="btn btn-primary" onclick="obNext()">Continuar</button></div>`;
+  }
+  if(ob.step===2){
+    const tr=myTrades(), per=tr.length>2?2:tr.length===2?3:5;
+    h=top('Passo 3 de 5','Quanto cobras?','Põe o teu preço nos trabalhos mais comuns. Depois é só tocar e o preço entra sozinho no orçamento.')+
+    `<div class="ob-body ob-prices">${tr.map(t=>{const cat=catFor(t).slice(0,per);return `${tr.length>1?`<div class="ob-tr">${tIcon(t)}${t}</div>`:''}`+cat.map((c,i)=>`<div class="pr"><div class="d">${esc(c.desc)}<small>preço por ${esc(c.un)}</small></div>
+      ${sfx(`<input inputmode="decimal" data-fmt="money" placeholder="0,00" value="${FMT.money(String(c.preco??''))}" onchange="setPreco('${t}',${i},'preco',this.value)">`,'€')}</div>`).join('')}).join('')}
+      <p class="hint" style="text-align:center">Podes mudar tudo depois em <b>Preços</b>.</p></div>
+    <div class="ob-foot">${back}<button class="btn btn-primary" onclick="obNext()">Continuar</button></div>`;
+  }
+  if(ob.step===3){
+    const pay=PAY_OPTS.find(p=>e.condicoes.startsWith(p))||'';
+    h=top('Passo 4 de 5','Como recebes?','Estas condições saem no fim de cada orçamento. Podes mudá-las sempre em A minha empresa ou em cada orçamento.')+
+    `<div class="ob-body"><div class="card"><div class="card-b grid">
+      <div class="field"><label>Pagamento</label><div class="chips">${PAY_OPTS.map((p,i)=>`<button class="chip ${pay===p?'on':''}" onclick="setPay(${i})">${PAY_LABEL[i]}</button>`).join('')}</div></div>
+      <div class="field"><label>Incluir também</label><div class="chips">${EXTRA_COND.map((c,i)=>`<button class="chip ${e.condicoes.includes(c)?'on':''}" onclick="togCond(${i})">${e.condicoes.includes(c)?'✓ ':''}${EXTRA_LABEL[i]}</button>`).join('')}</div></div>
+      <div class="field"><label>Validade do orçamento</label><div class="chips">${[15,30,60].map(d=>`<button class="chip ${num(e.validade)===d?'on':''}" onclick="S.empresa.validade=${d};save();renderOnb()">${d} dias</button>`).join('')}</div></div>
+      <div class="field"><label>Assim sai no orçamento <span style="font-weight:500">(podes escrever à tua maneira)</span></label><textarea rows="5" oninput="S.empresa.condicoes=this.value;save()">${esc(e.condicoes)}</textarea></div>
+    </div></div></div>
+    <div class="ob-foot">${back}<button class="btn btn-primary" onclick="obNext()">Continuar</button></div>`;
+  }
+  if(ob.step===4){
+    const S3=[
+      {t:'1. Toca nos trabalhos',p:'Escolhe os trabalhos da lista. O teu preço entra sozinho.',ill:`<div class="mini"><b>Artigos rápidos</b><br><span class="chip">+ ${esc(catFor(e.oficio)[0]?.desc||'Trabalho')}</span><span class="chip">+ ${esc(catFor(e.oficio)[1]?.desc||'Material')}</span></div><span class="tap" style="left:58px;top:92px"></span>`},
+      {t:'2. Põe as quantidades',p:'Metros, unidades ou horas. O total e o IVA fazem-se sozinhos.',ill:`<div class="mini"><div class="ln"><span>${esc(catFor(e.oficio)[0]?.desc||'Trabalho')}</span><b>18 ${esc(catFor(e.oficio)[0]?.un||'m²')}</b></div><div class="ln"><span>IVA 23%</span><span>calculado</span></div><div class="tt"><span>Total</span><span style="color:var(--orange)">✓</span></div></div>`},
+      {t:'3. Envia pelo WhatsApp',p:'O orçamento sai em PDF com o teu nome e vai direto para o cliente. Ainda na obra.',ill:`<div class="mini" style="text-align:center"><svg style="width:34px;height:34px;color:var(--navy)"><use href="#i-doc"/></svg><br><b>Orçamento em PDF</b><div style="margin-top:10px;background:#1FAF55;color:#fff;border-radius:8px;padding:8px;font-weight:700">Enviar pelo WhatsApp</div></div>`},
+    ], sl=S3[ob.slide], last=ob.slide===S3.length-1;
+    h=top('Passo 5 de 5','Como funciona','Três toques e o orçamento está no telemóvel do cliente.')+
+    `<div class="ob-body"><div class="tut"><div class="ill">${sl.ill}</div><h3>${sl.t}</h3><p>${sl.p}</p>
+      <div class="dots">${S3.map((_,i)=>`<i class="${i===ob.slide?'on':''}"></i>`).join('')}</div></div></div>
+    <div class="ob-foot">${back}${last?`<button class="btn btn-primary" onclick="endOnb('novo')"><svg><use href="#i-plus"/></svg>Criar o primeiro orçamento</button>`
+      :`<button class="btn btn-primary" onclick="ob.slide++;renderOnb()">Seguinte</button>`}</div>
+    ${last?`<div style="text-align:center;padding-bottom:20px"><button class="hint" style="text-decoration:underline" onclick="endOnb()">Ver primeiro a aplicação</button></div>`:''}`;
+  }
+  $('onb').innerHTML=h;
+}
+
+/* ---------- BOOT ---------- */
+function boot(){
+  const logged=!!S.user;
+  $('login').classList.toggle('hidden',logged);$('app').classList.toggle('hidden',!logged);
+  if(logged){render(); if(!S.empresa.onboarded) startOnb();}
+}
+boot();reverificar();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
