@@ -218,7 +218,12 @@ details.more>.grid{padding:0 14px 14px}
 .voz-tip{display:flex;gap:12px;align-items:flex-start;background:var(--orange-l);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5}
 .voz-tip svg{width:22px;height:22px;color:var(--orange);flex:none;margin-top:2px}
 .voz-ex{font-size:13px;color:var(--muted);line-height:1.5}
-#vozMic.rec{border-color:var(--bad);color:var(--bad)}
+#vozMic.rec{background:var(--bad);border-color:var(--bad);color:#fff}
+#vozMic.rec svg{animation:vozPulse 1.2s ease-in-out infinite}
+@keyframes vozPulse{50%{opacity:.45}}
+.voz-estado{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;color:var(--bad);margin-top:-4px}
+.voz-estado[hidden]{display:none}
+.voz-estado .dot{width:9px;height:9px;border-radius:50%;background:var(--bad);animation:vozPulse 1.2s ease-in-out infinite}
 .ticon{width:16px;height:16px}
 .bk-bar{display:flex;gap:10px;align-items:center;background:#FFF8E6;border:1px solid #F5DFA8;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:14px}
 .bk-bar a{color:var(--orange-d);font-weight:700;cursor:pointer;margin-left:auto;white-space:nowrap}
@@ -522,7 +527,11 @@ body.hub .back{display:none!important}
 .hub-tool .ht-st.lk{background:var(--orange-l);color:var(--orange-d)}
 .hub-tool .ht-st.ok{background:var(--ok-l);color:var(--ok)}
 .hub-tool .btn{width:100%;height:46px}
-.hub-tool .btn-open{background:var(--ok-l);color:var(--ok);border:1px solid #BFE6D3}
+.hub-tool .btn-open{background:rgba(242,106,27,.10);color:var(--orange-d);border:1.5px solid rgba(194,80,12,.38)}
+.hub-tool .btn-open:hover{background:rgba(242,106,27,.18)}
+.hub-tool .btn-unlock{background:var(--navy);color:#fff;border:1.5px solid var(--navy)}
+.hub-tool .btn-unlock:hover{background:var(--navy-3)}
+.hub-tool .btn-unlock svg{width:16px;height:16px}
 .hub-foot{text-align:center;font-size:12.5px;color:var(--muted);margin:16px 0 6px}
 body.hub .content{padding-bottom:28px}
 @media (max-width:900px){
@@ -872,6 +881,7 @@ function closeSheet(){if(document.querySelector('.sheet-bg'))$('modalRoot').inne
 
 /* ---------- VIEWS ---------- */
 function render(){
+  if(route!=='voz') vozParar();
   renderNav(); renderTabbar();
   document.body.classList.toggle('hub',route==='menu');
   document.body.classList.toggle('editing',route==='novo'||MORE.slice(1,5).includes(route)||route==='clientes'||route==='empresa');
@@ -906,7 +916,7 @@ function vMenu(v){
       <div class="ht-top" onclick="go('${id}')"><span class="ti"><svg><use href="#${p.icon}"/></svg></span>
         <div class="ht-txt"><div class="tn">${p.nome}</div><div class="td">${HUB_TXT[id]||p.curto}</div></div>
         ${on?`<span class="ht-st ok"><svg><use href="#i-check"/></svg>Ativo</span>`:`<span class="ht-st lk"><svg><use href="#i-lock"/></svg>${p.preco}</span>`}</div>
-      ${on?`<button class="btn btn-open" onclick="go('${id}')">Abrir</button>`:`<button class="btn btn-primary" onclick="comprar('${id}')">Desbloquear</button>`}
+      ${on?`<button class="btn btn-open" onclick="go('${id}')">Abrir</button>`:`<button class="btn btn-unlock" onclick="comprar('${id}')"><svg><use href="#i-lock"/></svg>Desbloquear</button>`}
     </div>`;
   };
   v.innerHTML=`<div class="hub-wrap">
@@ -1457,32 +1467,51 @@ const UNIT_RX=[[/\b(metros?\s+quadrados?|m2|m²)\b/g,' m² '],[/\b(metros?\s+c[u
   [/\b(unidades?|pe[cç]as?|pontos?)\b/g,' un '],[/\b(horas?)\b/g,' h '],[/\b(dias?)\b/g,' dia '],[/\b(quilos?|kg)\b/g,' kg '],[/\b(euros?)\b/g,' € ']];
 function vozParse(txt){
   let s=' '+txt.toLowerCase().replace(/\s+/g,' ')+' ';
+  // «dois mil e quinhentos» -> 2500
+  s=s.replace(/\b(um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quinze|dezasseis|dezassete|dezoito|dezanove)\s+mil\b/g,(m,a)=>String(NUMW[a]*1000));
   s=wordsToNum(s);
+  s=s.replace(/\b(\d+000)\s+e\s+(\d{1,3})\b/g,(m,a,b)=>String(Number(a)+Number(b)));
+  s=s.replace(/(\d)\.(\d{3})(?!\d)/g,'$1$2'); // milhares: 1.200 -> 1200
+  // «18 euros e meio» / «12 euros e 50» / «12 euros e 5 cêntimos»
+  s=s.replace(/(\d+)\s*(?:euros?|€)\s+e\s+meio\b/g,'$1#5 €');
+  s=s.replace(/(\d+)\s*(?:euros?|€)\s+e\s+(\d{1,2})(?:\s*c[eê]ntimos?)?(?=\s*$|\s*[,;.]|\s+(?:e|mais|depois)\s)/g,(m,a,b)=>a+'#'+(b.length<2?'0'+b:b)+' €');
   s=s.replace(/(\d)\s*,\s*(\d)/g,'$1#$2'); // decimais
   UNIT_RX.forEach(([r,u])=>s=s.replace(r,u));
   s=s.replace(/\b(\d+(?:[#.]\d+)?)\s*(metros?|m)\b(?!\s*[²³])/g,'$1 m? ');
-  const parts=s.split(/[;\n]|,|\.\s|\s+e\s+(?=[a-zà-ú])|\s+depois\s+|\s+mais\s+(?=[a-zà-ú])/).map(x=>x.trim()).filter(Boolean);
+  // fim de preço seguido de outra palavra = novo item (quem dita sem pontuação não diz «vírgula»)
+  s=s.replace(/(\d+(?:[#.]\d+)?\s*€(?:\s+cada)?(?:\s+(?:o|a|por)\s+(?:m²|m³|ml|un|h|dia|kg|metro|unidade))?)\s+(?=(?!(?:o|a|por|cada|ao|no|na|e|mais|depois|de|do|da|com|para|pela|pelo|em|sem)\b)[a-zà-ú])/g,'$1; ');
+  // «e» / «mais» só separam itens quando o item anterior já tem número («massa e primário 120 euros» é um item só)
+  const parts=[];
+  s.split(/[;\n]|,|\.\s|\s+depois\s+/).map(x=>x.trim()).filter(Boolean).forEach(chunk=>{
+    const tk=chunk.split(/(\s+(?:e|mais)\s+)(?=[a-zà-ú])/);let cur=tk[0];
+    for(let i=1;i<tk.length;i+=2){if(/\d/.test(cur)){parts.push(cur.trim());cur=tk[i+1]}else cur+=tk[i]+tk[i+1]}
+    parts.push(cur.trim());
+  });
   const all=[];Object.keys(TRADES).forEach(t=>catFor(t).forEach(c=>all.push({...c,of:t})));
-  const stop=new Set(['de','da','do','das','dos','a','o','e','em','com','para','por','no','na','um','uma','os','as','ao','à']);
-  const words=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>2&&!stop.has(w));
-  const out=[];
-  parts.forEach(p=>{
+  const stop=new Set(['assentar','colocar','fazer','trocar','aplicar','de','da','do','das','dos','a','o','e','em','com','para','por','no','na','um','uma','os','as','ao','à']);
+  const words=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>2&&!stop.has(w));
+  const out=[];const mine=[...(typeof myTrades==='function'?myTrades():[]),...((typeof D!=='undefined'&&D&&D.oficios)||[])];
+  parts.filter(Boolean).forEach(p=>{
     const n=x=>parseFloat(x.replace('#','.'));
-    let preco=null,m=p.match(/(?:a|por|ao|cada)?\s*(\d+(?:[#.]\d+)?)\s*€(?:\s*(?:o|a|por|cada)\s*(?:m²|ml|m³|un|h|dia|kg|m\?|metro|unidade))?/);
-    if(m){preco=n(m[1]);p=p.replace(m[0],' ')}
-    let qtd=null,un=null;const q=p.match(/(\d+(?:[#.]\d+)?)\s*(m²|m³|ml|un|h|dia|kg|m\?)?/);
+    let preco=null,pref='',m=p.match(/(?:\b(a|por|ao|cada)\s+)?(\d+(?:[#.]\d+)?)\s*€(?:\s*(?:o|a|por|cada)\s*(?:m²|ml|m³|un|h|dia|kg|m\?|metro|unidade))?/);
+    let porUn=false;
+    if(m){preco=n(m[2]);pref=m[1]||'';porUn=pref==='a'||pref==='ao'||pref==='cada'||/€\s*(?:o|a|por|cada)\s*\S+$/.test(m[0]);p=p.replace(m[0],' ');if(/\bcada\b/.test(p))porUn=true}
+    let qtd=null,un=null,fixo=false;const pAntesQ=p;const q=p.match(/(\d+(?:[#.]\d+)?)\s*(m²|m³|ml|un|h|dia|kg|m\?)?/);
     if(q){qtd=n(q[1]);un=q[2]||null;p=p.replace(q[0],' ')}
+    // «pintar duas salas 450 euros»: quantidade sem medida e preço sem «a/cada» = preço fechado do serviço
+    if(preco!=null&&qtd!=null&&!un&&!porUn){fixo=true;p=pAntesQ;qtd=1;un='vg'}
     const tk=p.split(/\s+/).filter(Boolean),EDGE=new Set(['a','por','ao','cada','de','o','um','uma','e','com','€','vg','euros','euro']);
     while(tk.length&&EDGE.has(tk[tk.length-1]))tk.pop();while(tk.length&&EDGE.has(tk[0]))tk.shift();
     let desc=tk.join(' ');
     if(!desc&&!qtd&&!preco)return;
     const isMat=/\bmateri(al|ais)\b/.test(desc);
-    const dw=words(desc);let best=null,bs=0;
-    if(dw.length)all.forEach(c=>{const cw=words(c.desc);const hit=dw.filter(w=>cw.some(x=>x.startsWith(w.slice(0,5))||w.startsWith(x.slice(0,5)))).length;const sc=hit/Math.max(dw.length,1)+hit/cw.length*.5;if(hit&&sc>bs){bs=sc;best=c}});
+    const dw=words(desc);let best=null,bs=0,cob=0;
+    if(dw.length)all.forEach(c=>{const cw=words(c.desc);const hit=dw.filter(w=>cw.some(x=>x.startsWith(w.slice(0,5))||w.startsWith(x.slice(0,5)))).length;const sc=hit/Math.max(dw.length,1)+hit/cw.length*.5;if(hit&&sc+(mine.includes(c.of)?.1:0)>bs){bs=sc+(mine.includes(c.of)?.1:0);best=c;cob=hit/dw.length}});
     if(best&&bs<.5)best=null;
+    if(fixo)best=null;
     if(un==='m?')un=best?best.un:'ml';
     if(isMat&&qtd!=null&&preco==null&&!un){preco=qtd;qtd=1}
-    out.push({tipo:isMat?'mat':'mo',of:best?best.of:null,desc:best?best.desc:(desc?desc[0].toUpperCase()+desc.slice(1):'Trabalho'),qtd:qtd??1,un:un||(best?best.un:(isMat?'vg':'un')),preco:preco!=null?String(preco).replace('.',','):(best?best.preco:''),match:!!best});
+    out.push({tipo:isMat?'mat':'mo',of:best?best.of:null,desc:(best&&cob>=.99)?best.desc:(desc?desc[0].toUpperCase()+desc.slice(1):(best?best.desc:'Trabalho')),qtd:qtd??1,un:un||(best?best.un:(isMat?'vg':'un')),preco:preco!=null?String(preco).replace('.',','):(best?best.preco:''),match:!!best});
   });
   return out;
 }
@@ -1491,11 +1520,12 @@ function vVoz(v){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   v.innerHTML=`<div class="grid" style="gap:16px">
   <div class="card"><div class="card-b grid">
-    <div class="voz-tip"><svg><use href="#i-mic"/></svg><div><b>Toca no campo e depois no microfone do teclado.</b><br>Diz cada trabalho com a quantidade e o preço. Se não disseres o preço, usamos o teu preço guardado.</div></div>
+    <div class="voz-tip"><svg><use href="#i-mic"/></svg><div>${SR?`<b>Toca em «Falar» e diz os trabalhos.</b> Podes fazer pausas: continua a ouvir até tocares em «Parar». Também podes escrever no campo ou usar o microfone do teclado.`:`<b>Toca no campo e depois no microfone do teclado.</b><br>Diz cada trabalho com a quantidade e o preço. Se não disseres o preço, usamos o teu preço guardado.`}</div></div>
     <div class="voz-ex">Ex.: <i>“Reboco de paredes 20 metros quadrados a 15 euros, pintura de tetos 40 metros, material 300 euros”</i></div>
-    <textarea id="vozTxt" rows="5" placeholder="Fala ou escreve aqui…" oninput="_voz.txt=this.value">${esc(V.txt)}</textarea>
-    <div class="cr-act">${SR?`<button class="btn btn-ghost" id="vozMic" onclick="vozOuvir()"><svg><use href="#i-mic"/></svg>Ouvir</button>`:''}
-      <button class="btn btn-primary" onclick="_voz.res=vozParse(_voz.txt);render()">Montar orçamento</button></div>
+    <textarea id="vozTxt" rows="5" placeholder="Fala ou escreve aqui…" oninput="vozEditado(this.value)">${esc(V.txt)}</textarea>
+    <div class="cr-act">${SR?`<button class="btn btn-ghost${vozAtiva?' rec':''}" id="vozMic" onclick="vozFalar()"><svg><use href="#i-mic"/></svg>${vozAtiva?'Parar':'Falar'}</button>`:''}
+      <button class="btn btn-primary" onclick="vozParar();_voz.res=vozParse(_voz.txt);render()">Montar orçamento</button></div>
+    <div class="voz-estado" id="vozEstado" ${vozAtiva?'':'hidden'}><span class="dot"></span>A ouvir… fala à vontade e toca em «Parar» quando terminares.</div>
   </div></div>
   ${V.res?(V.res.length?`<div class="card"><div class="card-h"><h3>Percebi isto</h3></div><div class="list">${V.res.map((r,i)=>`<div class="row" style="cursor:default"><div class="avatar" style="background:${r.match?'var(--orange-l)':'var(--bg)'};color:var(--orange-d)">${i+1}</div>
       <div><div class="t">${esc(r.desc)}</div><div class="s">${r.tipo==='mat'?'Material · ':''}${FMT.qty(String(r.qtd))} ${esc(r.un)} × ${r.preco!==''?eur(num(r.preco)):'<b style="color:var(--bad)">sem preço</b>'}</div></div>
@@ -1507,13 +1537,100 @@ function vVoz(v){
   </div>`;
 }
 function vozCriar(novo){const r=_voz.res;addLines(r.map(x=>({...x})),novo);_voz.res=null;_voz.txt=''}
-function vozOuvir(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
-  const rec=new SR();rec.lang='pt-PT';rec.interimResults=false;rec.continuous=false;const b=$('vozMic');
-  rec.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join(' ');_voz.txt=(_voz.txt?_voz.txt+', ':'')+t;$('vozTxt').value=_voz.txt};
-  rec.onerror=()=>toast('Não deu para ouvir. Usa o microfone do teclado.');rec.onend=()=>{if(b){b.classList.remove('rec');b.lastChild.textContent='Ouvir'}};
-  try{rec.start();b.classList.add('rec');b.lastChild.textContent='A ouvir…'}catch(e){toast('Usa o microfone do teclado')}
+/* Ditado contínuo: começa ao tocar em «Falar» e só termina quando se toca em «Parar» (ou se sai do ecrã).
+   Se o navegador cortar o reconhecimento numa pausa, reinicia sozinho e guarda o texto já dito. */
+let vozAtiva=false, vozRec=null, vozTimer=null, vozBase='', vozSess='', vozDescartar=false, vozReinicios=[];
+const vozLimpa=t=>String(t||'').replace(/\s+/g,' ').trim();
+const VOZ_NUM=/\d|\b(zero|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quatorze|quinze|dezasseis|dezassete|dezoito|dezanove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos|mil|meio|meia)\b/i;
+// Junta duas falas separadas por uma pausa. Se a anterior já é um item completo, separa com vírgula
+// (o parser trata a vírgula como fim de item); se ficou a meio (sem número, ou a acabar em «de», «a»…), continua com espaço.
+function vozJuntar(a,b){
+  a=vozLimpa(a); b=vozLimpa(b);
+  if(!a) return b; if(!b) return a;
+  const aMeio=!VOZ_NUM.test(a)||/\b(de|da|do|das|dos|a|o|e|em|com|para|por|no|na|um|uma|ao|à|cada|mais)$/i.test(a);
+  const bContinua=/^(\d|metros?\b|m2|m²|m³|ml\b|euros?\b|€|cada\b|a\s+\d|por\s+\d|quadrados?\b|c[eê]ntimos?\b|e\s+(meio|meia|\d))/i.test(b);
+  return (aMeio||bContinua||/[,;.]$/.test(a))?a+' '+b:a+', '+b;
 }
+function vozMostrar(interim){
+  const sess=vozJuntar(vozSess,interim);
+  _voz.txt=vozJuntar(vozBase,sess);
+  const t=$('vozTxt'); if(t) t.value=_voz.txt;
+}
+function vozBotao(){
+  const b=$('vozMic'); if(b){b.classList.toggle('rec',vozAtiva); b.lastChild.textContent=vozAtiva?'Parar':'Falar'}
+  const e=$('vozEstado'); if(e) e.hidden=!vozAtiva;
+}
+function vozEditado(v){ // o utilizador escreveu/corrigiu no campo: o que está lá passa a ser a base
+  _voz.txt=v;
+  if(vozAtiva||vozRec){vozBase=v; vozSess=''; if(vozRec&&!vozDescartar){vozDescartar=true; try{vozRec.stop()}catch(e){}}} // reinicia a escuta para não repetir o que foi corrigido
+}
+function vozIniciar(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR||!vozAtiva) return;
+  const rec=new SR(); rec.lang='pt-PT'; rec.continuous=true; rec.interimResults=true;
+  let finais=[], interim='', descartar=vozDescartar;
+  const baseAntes=vozLimpa(vozBase);
+  const sessao=()=>descartar?'':vozLimpa(finais.join(' '));
+  rec.onresult=e=>{
+    if(rec!==vozRec) return;
+    const f=[], it=[];
+    for(let i=0;i<e.results.length;i++){const r=e.results[i];const t=vozLimpa(r[0]&&r[0].transcript);if(!t)continue;(r.isFinal?f:it).push(t)}
+    // alguns navegadores (Android) repetem resultados: ignora finais iguais seguidos e acumulados
+    let acc='';const nz=x=>x.toLowerCase().replace(/[,;.]/g,'').replace(/\s+/g,' ').trim();
+    f.forEach(t=>{
+      if(!acc){acc=t;return}
+      const al=nz(acc), tl=nz(t);
+      if(tl===al||al.endsWith(' '+tl)) return;            // repetido
+      if(tl.startsWith(al+' ')){acc=t;return}             // acumulado (o novo contém o anterior)
+      acc=vozJuntar(acc,t);
+    });
+    finais=acc?[acc]:[]; interim=it.join(' ');
+    if(finais.length&&baseAntes&&baseAntes.toLowerCase().endsWith(finais[0].toLowerCase())&&!vozSess) finais=[]; // reentregue após reinício
+    descartar=descartar||vozDescartar;
+    vozSess=sessao(); vozMostrar(descartar?'':interim);
+  };
+  rec.onerror=e=>{
+    const err=e&&e.error;
+    if(err==='not-allowed'||err==='service-not-allowed'||err==='audio-capture'){
+      vozAtiva=false; vozFatal=true;
+      toast(err==='audio-capture'?'Não encontrei o microfone. Usa o microfone do teclado.':'Sem acesso ao microfone. Permite o microfone ou usa o do teclado.');
+    }
+  };
+  rec.onend=()=>{
+    if(rec!==vozRec) return;
+    // guarda o que esta sessão apanhou (inclui prévia ainda não confirmada) antes de reiniciar
+    descartar=descartar||vozDescartar;
+    if(!descartar){vozBase=vozJuntar(vozBase,vozJuntar(finais.join(' '),interim))}
+    else vozDescartar=false;
+    vozSess=''; vozMostrar('');
+    vozRec=null; finais=[]; interim='';
+    if(vozAtiva&&!vozFatal){
+      const agora=Date.now(); vozReinicios=vozReinicios.filter(t=>agora-t<5000); vozReinicios.push(agora);
+      if(vozReinicios.length>15){vozAtiva=false; vozBotao(); toast('O ditado parou. Toca em «Falar» para continuar.'); return}
+      clearTimeout(vozTimer); vozTimer=setTimeout(()=>{if(vozAtiva&&!vozRec)vozIniciar()},200);
+      vozBotao(); return;
+    }
+    vozAtiva=false; vozBotao();
+  };
+  let vozFatal=false;
+  vozRec=rec; vozDescartar=false;
+  try{rec.start()}catch(e){vozRec=null; clearTimeout(vozTimer); vozTimer=setTimeout(()=>{if(vozAtiva&&!vozRec)vozIniciar()},250)}
+}
+function vozParar(){
+  if(!vozAtiva&&!vozRec) return;
+  vozAtiva=false; clearTimeout(vozTimer); vozTimer=null;
+  const rec=vozRec;
+  if(rec){try{rec.stop()}catch(e){}}
+  vozBotao();
+}
+function vozFalar(){
+  if(vozAtiva){vozParar(); return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return;
+  const t=$('vozTxt'); vozBase=t?t.value:(_voz.txt||''); vozSess=''; vozDescartar=false; vozReinicios=[];
+  vozAtiva=true; vozBotao(); vozIniciar();
+}
+// sair do ecrã da voz, mudar de app ou fechar: pára o microfone
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')vozParar()});
+window.addEventListener('pagehide',()=>vozParar());
 
 /* ---------- CÓPIA DE SEGURANÇA ---------- */
 async function backupGuardar(){
