@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Orçamentos">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" crossorigin="anonymous" defer></script>
 <style>
 :root{
   --navy:#0F1B2D;--navy-2:#16263D;--navy-3:#22354F;
@@ -743,6 +743,26 @@ let S = JSON.parse(LS.getItem(K)||'null') || {
 };
 const save=()=>LS.setItem(K,JSON.stringify(S));
 const uid=()=>Math.random().toString(36).slice(2,10);
+/* ---------- SANEAMENTO (ids e números entram em atributos HTML; vem de localStorage ou de cópia importada) ---------- */
+const sid=s=>String(s??'').replace(/[^\w-]/g,'').slice(0,40);
+function sanear(s){
+  if(!s||typeof s!=='object'||Array.isArray(s))return s;
+  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  const ofs=a=>Array.isArray(a)?a.filter(t=>typeof t==='string'&&Object.prototype.hasOwnProperty.call(TRADES,t)):[];
+  if(s.orcamentos!==undefined)s.orcamentos=(Array.isArray(s.orcamentos)?s.orcamentos:[]).filter(obj).map(o=>{
+    o.id=sid(o.id)||uid();o.numero=String(o.numero??'').replace(/[^\w .\/-]/g,'').slice(0,40);
+    if(!obj(o.cliente))o.cliente={nome:'',nif:'',tel:'',morada:''};if(!Array.isArray(o.itens))o.itens=[];
+    if(!STATUS[o.status])o.status='draft';
+    if(typeof o.oficio!=='string'||!Object.prototype.hasOwnProperty.call(TRADES,o.oficio))o.oficio='Pedreiro';
+    if(o.oficios!==undefined)o.oficios=ofs(o.oficios);
+    if(o.autos!==undefined)o.autos=Array.isArray(o.autos)?o.autos.filter(obj).map(a=>({...a,n:Number(a.n)||0})):[];
+    return o});
+  if(s.clientes!==undefined)s.clientes=(Array.isArray(s.clientes)?s.clientes:[]).filter(obj).map(c=>{c.id=sid(c.id)||uid();return c});
+  if(obj(s.empresa)){if(s.empresa.oficios!==undefined)s.empresa.oficios=ofs(s.empresa.oficios);
+    if(typeof s.empresa.oficio==='string'&&s.empresa.oficio&&!Object.prototype.hasOwnProperty.call(TRADES,s.empresa.oficio))s.empresa.oficio='';
+    if(s.empresa.logo&&!/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]*$/.test(s.empresa.logo))s.empresa.logo=''}
+  return s}
+
 const eur=v=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(v||0);
 const num=v=>{let s=String(v??'').replace(/[\s  €%]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');return parseFloat(s)||0};
 /* ---------- formatação automática dos campos (data-fmt) ---------- */
@@ -770,12 +790,11 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');cle
 /* ---------- ACESSO (painel labofertas, sem servidor próprio) ----------
    O e-mail vira sha256 no telemóvel e pergunta-se ao painel:
    GET {apiBase}?k={chaveLp}&e={sha256}[&novo=1] -> {s:"ok"|"reembolsado"|"nao_achei", p:[produtos pagos]}
-   O e-mail em claro nunca sai do telemóvel. Admin por hash (sem e-mail no código). */
+   O e-mail em claro nunca sai do telemóvel. */
 const ACESSO={
   apiBase:'https://painel.labofertas.com/api/app/acesso',
   chaveLp:'82c06aa81da52959cc4c6320053716ae', // chave da oferta no painel labofertas
   diasOffline:5,
-  adminHash:['ba8b208f709b379fa87dba92ab44d626fc4e639fd8a43cbe9e195458ae726428'],
   produtos:{ // id interno -> id do produto na Hotmart e nome
     base:{hotmartId:'9213289',casa:/^or[cç]amento na hora$/i},
     contratos:{hotmartId:'9213377',casa:/modelos de contrato/i},
@@ -801,7 +820,6 @@ async function validarCompra(email,novo){
     if(j.s==='reembolsado') return {ok:false,estado:'reembolsado'};
     if(j.s!=='ok'||!Array.isArray(j.p)) return {ok:false,estado:'nao_achei'};
     const ks=chavesDe(j.p);
-    if(ACESSO.adminHash.includes(h)) return {ok:true,estado:'ok',unlocks:Object.keys(PRODUCTS)};
     if(!ks.includes('base')) return {ok:false,estado:'nao_achei'};
     if(novo&&ks.length>1) localStorage.removeItem('onh_compra');
     return {ok:true,estado:'ok',unlocks:ks.filter(k=>k!=='base')};
@@ -890,6 +908,7 @@ function render(){
   if(map[route]) map[route](v); else if(PRODUCTS[route]&&S.unlocks.includes(route)){$('pageTitle').textContent=PRODUCTS[route].nome;MODS[route](v)} else if(PRODUCTS[route]) vLocked(v,route); else {route='inicio';map.inicio(v)}
 }
 const STATUS={draft:['Rascunho','b-draft'],sent:['Enviado','b-sent'],ok:['Aceite','b-ok'],no:['Recusado','b-no']};
+S=sanear(S);
 const totalsOf=o=>{
   const sub=o.itens.reduce((a,i)=>a+num(i.qtd)*num(i.preco),0);
   const desc=sub*num(o.desconto)/100, base=sub-desc;
@@ -967,8 +986,8 @@ function perMove(d){const P=window._per;let m=P.m+d,y=P.y;if(m<0){m=11;y--}if(m>
 function listHtml(arr){
   if(!arr.length) return `<div class="empty"><svg><use href="#i-doc"/></svg><div>Ainda não tens orçamentos.</div><button class="btn btn-primary" style="margin-top:14px" onclick="go('novo')">Criar o primeiro</button></div>`;
   return `<div class="list">${arr.map(o=>{const [l,c]=STATUS[o.status];return `
-    <div class="row" onclick="go('novo','${o.id}')"><div style="min-width:0"><div class="t">${esc(o.cliente.nome||'Sem cliente')}</div>
-    <div class="s">${o.numero} · ${esc(o.obra||'—')} · ${fmtDate(o.data)}</div></div>
+    <div class="row" onclick="go('novo','${sid(o.id)}')"><div style="min-width:0"><div class="t">${esc(o.cliente.nome||'Sem cliente')}</div>
+    <div class="s">${esc(o.numero)} · ${esc(o.obra||'—')} · ${fmtDate(o.data)}</div></div>
     <div class="amt">${eur(totalsOf(o).total)}<div style="margin-top:4px"><span class="badge ${c}">${l}</span></div></div></div>`}).join('')}</div>`;
 }
 function vLista(v){
@@ -995,7 +1014,7 @@ function vEditor(v){
   v.innerHTML=`
   <div class="grid" style="gap:18px">
   <div class="card"><div class="card-h"><span class="step">1</span><h3>Cliente e obra</h3>
-    ${S.clientes.length?`<select class="btn-sm" style="border:1px solid var(--line);border-radius:9px;max-width:180px" onchange="pickCliente(this.value)"><option value="">Cliente guardado…</option>${S.clientes.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>`:''}</div>
+    ${S.clientes.length?`<select class="btn-sm" style="border:1px solid var(--line);border-radius:9px;max-width:180px" onchange="pickCliente(this.value)"><option value="">Cliente guardado…</option>${S.clientes.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('')}</select>`:''}</div>
   <div class="card-b grid g2">
     <div class="field"><label>Nome do cliente</label><input value="${esc(D.cliente.nome)}" oninput="D.cliente.nome=this.value" placeholder="Ex.: Maria Santos"></div>
     <div class="field"><label>Telemóvel (WhatsApp)</label><input value="${esc(D.cliente.tel)}" oninput="D.cliente.tel=this.value" inputmode="tel" data-fmt="tel" placeholder="912 345 678"></div>
@@ -1114,7 +1133,7 @@ function docHtml(o){
   return `<div class="doc">
    <div class="d-top"><div>${e.logo?`<img class="d-logo" src="${e.logo}">`:''}<div class="d-co">${esc(e.nome||'A tua empresa')}</div>
      <div class="d-co-s">${[e.nif&&'NIF '+esc(e.nif),e.alvara&&'Alvará/Certificado '+esc(e.alvara)].filter(Boolean).join(' · ')}<br>${esc(e.morada)}<br>${[esc(e.telefone),esc(e.email)].filter(Boolean).join(' · ')}</div></div>
-     <div class="d-title"><div class="t">ORÇAMENTO</div><div class="n">${o.numero}</div><div class="s">Data: ${fmtDate(o.data)}<br>Válido até: ${fmtDate(val)}</div></div></div>
+     <div class="d-title"><div class="t">ORÇAMENTO</div><div class="n">${esc(o.numero)}</div><div class="s">Data: ${fmtDate(o.data)}<br>Válido até: ${fmtDate(val)}</div></div></div>
    <div class="d-boxes"><div class="d-box"><div class="h">Cliente</div><div class="b">${esc(o.cliente.nome||'—')}</div>${o.cliente.nif?'NIF '+esc(o.cliente.nif)+'<br>':''}${esc(o.cliente.tel)}</div>
      <div class="d-box"><div class="h">Obra</div><div class="b">${esc(o.obra||'—')}</div>${esc(o.cliente.morada)}${o.prazo?'<br>Prazo: '+esc(o.prazo):''}</div></div>
    <table><thead><tr><th>Descrição</th><th class="r">Qtd.</th><th>Un.</th><th class="r">Preço unit.</th><th class="r">Total</th></tr></thead><tbody>
@@ -1135,14 +1154,14 @@ function docHtml(o){
 function openPreview(id){
   const o=S.orcamentos.find(x=>x.id===id);
   $('modalRoot').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
-    <div class="modal-top"><h3>${o.numero}</h3>
-      <button class="btn btn-sm btn-ghost" onclick="baixarPDF('${id}')"><svg><use href="#i-down"/></svg>PDF</button>
-      <button class="btn btn-sm btn-wa" onclick="enviarWA('${id}')"><svg><use href="#i-wa"/></svg>WhatsApp</button>
+    <div class="modal-top"><h3>${esc(o.numero)}</h3>
+      <button class="btn btn-sm btn-ghost" onclick="baixarPDF('${sid(id)}')"><svg><use href="#i-down"/></svg>PDF</button>
+      <button class="btn btn-sm btn-wa" onclick="enviarWA('${sid(id)}')"><svg><use href="#i-wa"/></svg>WhatsApp</button>
       <button class="icon-btn" onclick="closeModal()"><svg><use href="#i-x"/></svg></button></div>
     ${!S.empresa.nome?`<div class="warn-bar">O orçamento sai sem o nome da tua empresa. <a onclick="closeModal();go('empresa')">Preencher agora</a></div>`:''}
     <div class="status-bar"><span>O cliente respondeu?</span>
-      <button class="chip ${o.status==='ok'?'on ok':''}" onclick="setStatus('${id}','ok')">✓ Aceite</button>
-      <button class="chip ${o.status==='no'?'on no':''}" onclick="setStatus('${id}','no')">✕ Recusado</button></div>
+      <button class="chip ${o.status==='ok'?'on ok':''}" onclick="setStatus('${sid(id)}','ok')">✓ Aceite</button>
+      <button class="chip ${o.status==='no'?'on no':''}" onclick="setStatus('${sid(id)}','no')">✕ Recusado</button></div>
     <div class="doc-wrap"><div id="docScale">${docHtml(o)}</div></div></div></div>`;
   fitDoc();
   if(window.html2pdf)setTimeout(()=>prepararPdf(o),400);
@@ -1196,7 +1215,7 @@ function vClientes(v){
    <div class="row" style="cursor:default"><div class="avatar" style="background:var(--orange-l);color:var(--orange-d)">${esc(c.nome[0]||'?').toUpperCase()}</div>
    <div><div class="t">${esc(c.nome)}</div><div class="s">${esc(c.tel||'')} ${c.morada?'· '+esc(c.morada):''}</div></div>
    <div class="amt">${n.length} orç.<div class="s" style="font-weight:500">${eur(n.reduce((a,o)=>a+totalsOf(o).total,0))}</div></div>
-   <button class="icon-btn" onclick="S.clientes=S.clientes.filter(x=>x.id!=='${c.id}');save();render()"><svg><use href="#i-trash"/></svg></button></div>`}).join('')}</div>`
+   <button class="icon-btn" onclick="S.clientes=S.clientes.filter(x=>x.id!=='${sid(c.id)}');save();render()"><svg><use href="#i-trash"/></svg></button></div>`}).join('')}</div>`
    :`<div class="empty"><svg><use href="#i-users"/></svg><div>Os clientes ficam guardados automaticamente quando crias um orçamento.</div></div>`}</div>`;
 }
 function vCatalogo(v){
@@ -1265,7 +1284,7 @@ const CHECKOUT={contratos:'https://pay.hotmart.com/Q108892374M',medicao:'https:/
 const MODS={contratos:vContratos,medicao:vMedicao,calculadoras:vCalc,voz:vVoz};
 const qLabel=o=>`${o.numero} · ${o.cliente.nome||'Sem cliente'} · ${eur(totalsOf(o).total)}`;
 const qSorted=()=>S.orcamentos.filter(o=>o.itens.length).slice().sort((a,b)=>(b.status==='ok')-(a.status==='ok')||b.data-a.data);
-function qSelect(cur,fn){const l=qSorted();return `<select onchange="${fn}(this.value)"><option value="">Escolhe um orçamento…</option>${l.map(o=>`<option value="${o.id}" ${cur===o.id?'selected':''}>${esc(qLabel(o))}${o.status==='ok'?' ✓ aceite':''}</option>`).join('')}</select>`}
+function qSelect(cur,fn){const l=qSorted();return `<select onchange="${fn}(this.value)"><option value="">Escolhe um orçamento…</option>${l.map(o=>`<option value="${esc(o.id)}" ${cur===o.id?'selected':''}>${esc(qLabel(o))}${o.status==='ok'?' ✓ aceite':''}</option>`).join('')}</select>`}
 const noQuotes=t=>`<div class="card"><div class="empty"><svg><use href="#i-doc"/></svg><div>${t}</div><button class="btn btn-primary" style="margin-top:14px" onclick="D=null;go('novo')">Criar orçamento</button></div></div>`;
 function docHead(title,num,sub){const e=S.empresa;return `<div class="d-top"><div>${e.logo?`<img class="d-logo" src="${e.logo}">`:''}<div class="d-co">${esc(e.nome||'A tua empresa')}</div>
   <div class="d-co-s">${[e.nif&&'NIF '+esc(e.nif),e.alvara&&'Alvará/Certificado '+esc(e.alvara)].filter(Boolean).join(' · ')}<br>${esc(e.morada)}<br>${[esc(e.telefone),esc(e.email)].filter(Boolean).join(' · ')}</div></div>
@@ -1328,7 +1347,7 @@ function ctGerar(){
   let html,name,msg;
   if(C.tipo==='contrato'){
     const cl=[
-      ['Objeto',`O Empreiteiro obriga-se a executar, para o Dono da Obra, os trabalhos descritos no orçamento n.º ${o.numero}, de ${fmtDate(o.data)}, que faz parte integrante deste contrato${o.obra?`, relativos a: ${esc(o.obra)}`:''}${o.cliente.morada?`, no local ${esc(o.cliente.morada)}`:''}.`],
+      ['Objeto',`O Empreiteiro obriga-se a executar, para o Dono da Obra, os trabalhos descritos no orçamento n.º ${esc(o.numero)}, de ${fmtDate(o.data)}, que faz parte integrante deste contrato${o.obra?`, relativos a: ${esc(o.obra)}`:''}${o.cliente.morada?`, no local ${esc(o.cliente.morada)}`:''}.`],
       ['Preço',`Pela execução dos trabalhos, o Dono da Obra paga ao Empreiteiro o valor de ${eur(t.base)}${ivaTxt}, num total de <b>${eur(t.total)}</b>.`],
       ['Pagamento',o.condicoes?esc(o.condicoes).replace(/\n/g,'<br>'):'O pagamento é feito nas condições acordadas no orçamento.'],
       ['Prazo',`Os trabalhos iniciam-se em ${C.inicio?fmtDate(C.inicio):'data a combinar entre as partes'}${C.prazo?` e têm um prazo de execução de ${esc(C.prazo)}`:''}. O prazo pode ser prorrogado por motivos não imputáveis ao Empreiteiro, nomeadamente condições meteorológicas, falta de acesso à obra ou trabalhos a mais.`],
@@ -1338,7 +1357,7 @@ function ctGerar(){
       ['Garantia',`Os trabalhos executados beneficiam da garantia prevista na lei aplicável. O Dono da Obra deve comunicar por escrito qualquer defeito logo que o detete.`],
       ['Litígios',`Para qualquer questão emergente deste contrato, as partes tentam primeiro uma solução por acordo. Não sendo possível, é competente o tribunal da comarca do local da obra.`],
     ];
-    html=`<div class="doc">${docHead('CONTRATO','de empreitada',`Ref.: ${o.numero}<br>Data: ${hoje}`)}
+    html=`<div class="doc">${docHead('CONTRATO','de empreitada',`Ref.: ${esc(o.numero)}<br>Data: ${hoje}`)}
       <div class="d-legal"><p>Entre ${parteA},<br>e ${parteB},<br>é celebrado o presente contrato de empreitada, que se rege pelas cláusulas seguintes:</p>
       ${cl.map((c,i)=>`<h4>Cláusula ${i+1}.ª · ${c[0]}</h4><p>${c[1]}</p>`).join('')}
       <p>Feito em dois exemplares, ficando um com cada parte.</p>${sign}</div>${foot}</div>`;
@@ -1349,8 +1368,8 @@ function ctGerar(){
     o.adendas=o.adendas||[];const n=o.adendas.length+1;
     const sub=it.reduce((a,x)=>a+num(x.valor),0),vi=sub*(iva.rate||0);
     o.adendas.push({n,data:Date.now(),itens:it});save();
-    html=`<div class="doc">${docHead('ADENDA',`n.º ${n} ao ${o.numero}`,`Data: ${hoje}`)}
-      <div class="d-legal"><p>Entre ${parteA},<br>e ${parteB},<br>é acordada a execução dos seguintes trabalhos a mais, não incluídos no orçamento n.º ${o.numero}:</p></div>
+    html=`<div class="doc">${docHead('ADENDA',`n.º ${n} ao ${esc(o.numero)}`,`Data: ${hoje}`)}
+      <div class="d-legal"><p>Entre ${parteA},<br>e ${parteB},<br>é acordada a execução dos seguintes trabalhos a mais, não incluídos no orçamento n.º ${esc(o.numero)}:</p></div>
       <table><thead><tr><th>Descrição</th><th class="r">Valor</th></tr></thead><tbody>${it.map(a=>`<tr><td>${esc(a.desc)}</td><td class="r">${eur(num(a.valor))}</td></tr>`).join('')}</tbody></table>
       <div class="d-sum"><table><tr><td>Subtotal</td><td class="r">${eur(sub)}</td></tr>${iva.rate?`<tr><td>IVA ${iva.rate*100}%</td><td class="r">${eur(vi)}</td></tr>`:''}<tr class="g"><td>TOTAL</td><td class="r">${eur(sub+vi)}</td></tr></table></div>
       <div class="d-legal"><p>Estes trabalhos são pagos nas mesmas condições do orçamento inicial e podem prolongar o prazo de execução no tempo necessário à sua realização. Mantêm-se todas as restantes condições acordadas.</p>${sign}</div>${foot}</div>`;
@@ -1401,7 +1420,7 @@ function mdGerar(){
 }
 function mdVer(i){
   const o=S.orcamentos.find(x=>x.id===_md.oid),a=o.autos[i],e=S.empresa,c=mdCalc(o,a.pct,a.prev),iva=totalsOf(o).iva,vi=c.este*(iva.rate||0),lt=x=>num(x.qtd)*num(x.preco);
-  const html=`<div class="doc">${docHead('AUTO DE MEDIÇÃO',`n.º ${a.n} · ${o.numero}`,`Data: ${fmtDate(a.data)}`)}
+  const html=`<div class="doc">${docHead('AUTO DE MEDIÇÃO',`n.º ${Number(a.n)||0} · ${esc(o.numero)}`,`Data: ${fmtDate(a.data)}`)}
     <div class="d-boxes"><div class="d-box"><div class="h">Cliente</div><div class="b">${esc(o.cliente.nome||'—')}</div>${o.cliente.nif?'NIF '+esc(o.cliente.nif)+'<br>':''}${esc(o.cliente.tel)}</div>
     <div class="d-box"><div class="h">Obra</div><div class="b">${esc(o.obra||'—')}</div>${esc(o.cliente.morada)}</div></div>
     <table><thead><tr><th>Trabalho</th><th class="r">Valor orçado</th><th class="r">Anterior</th><th class="r">Acumulado</th><th class="r">Este auto</th></tr></thead><tbody>
@@ -1642,9 +1661,9 @@ async function backupGuardar(){
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();toast('Cópia guardada nas transferências');render();
 }
 function backupRecuperar(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{
-  try{const d=JSON.parse(r.result);if(d.app!=='orcamento-na-hora'||!d.S)throw 0;
+  try{const d=JSON.parse(r.result);if(d.app!=='orcamento-na-hora'||!d.S||typeof d.S!=='object'||Array.isArray(d.S))throw 0;
     if(!confirm(`Recuperar a cópia de ${fmtDate(d.data)}? Os dados atuais deste telemóvel são substituídos.`))return;
-    const user=S.user,unl=S.unlocks;S={...S,...d.S,user,unlocks:unl};save();D=null;toast('Cópia recuperada');go('inicio');
+    const user=S.user,unl=S.unlocks;S=sanear({...S,...d.S,user,unlocks:unl});save();D=null;toast('Cópia recuperada');go('inicio');
   }catch(e){toast('Este ficheiro não é uma cópia do Orçamento na Hora')}};r.readAsText(f);inp.value=''}
 
 
