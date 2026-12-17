@@ -549,6 +549,63 @@ body.hub .content{padding-bottom:28px}
 .hub-link .hl-t small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
 .hub-link .hl-c{width:20px;height:20px;color:var(--muted);flex:none}
 @media (max-width:900px){body.editing .menu-btn{display:none}}
+
+/* ===== Ofertas dos extras (17/12): faixa no Início, vitrine forte, folhas no momento certo ===== */
+.of-faixa{position:relative;display:block;width:100%;text-align:left;border-radius:16px;padding:16px 16px 14px;margin:0 0 18px;color:#fff;background:linear-gradient(135deg,#F26A1B 0%,#C2500C 60%,#8F3606 100%);box-shadow:0 10px 26px rgba(194,80,12,.35);overflow:hidden;cursor:pointer}
+.of-faixa::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.10)}
+.of-faixa .of-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(15,27,45,.28);border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.of-faixa h4{font-size:19px;line-height:1.2;letter-spacing:-.02em;margin:9px 34px 4px 0;font-weight:800}
+.of-faixa p{font-size:14px;line-height:1.4;color:#FFE6D6;margin:0 0 12px;position:relative;z-index:1}
+.of-faixa .of-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:12px;background:#fff;color:var(--orange-d);font-weight:800;font-size:15.5px;position:relative;z-index:1}
+.of-faixa .of-cta svg{width:18px;height:18px}
+.of-faixa .of-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(15,27,45,.22);z-index:2}
+.of-faixa .of-x svg{width:16px;height:16px}
+.of-preco{display:inline-flex;align-items:baseline;gap:8px}
+.of-preco s{opacity:.75;font-weight:600}
+.of-preco b{font-size:1.15em}
+.hub-sec.of h3{font-size:19px}
+.hub-sec.of span{color:var(--orange-d);font-weight:700}
+.of-intro{font-size:13.5px;color:var(--muted);line-height:1.45;margin:-4px 2px 12px}
+.hub-tool.lk{border:1.5px solid #F7C9A9;box-shadow:0 6px 18px rgba(194,80,12,.10)}
+.hub-tool.lk .btn-unlock{background:var(--orange-b);border-color:var(--orange-b);font-weight:800}
+.hub-tool .tq{font-size:12.5px;font-weight:700;color:var(--orange-d);margin-top:5px}
+.of-kit{border-radius:16px;padding:16px;margin-bottom:12px;background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.of-kit .of-tag{display:inline-flex;gap:5px;align-items:center;background:var(--orange);border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.of-kit h4{font-size:19px;line-height:1.2;margin:9px 0 6px;letter-spacing:-.02em}
+.of-kit ul{list-style:none;margin:8px 0 12px;display:flex;flex-direction:column;gap:7px}
+.of-kit li{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.35;color:#DCE4EF}
+.of-kit li svg{width:17px;height:17px;color:#7DE0B2;flex:none;margin-top:1px}
+.of-kit li b{color:#fff}
+.of-kit .of-pr{font-size:15px;margin-bottom:10px;color:#DCE4EF}
+.of-kit .of-pr s{margin-left:4px}
+.of-kit .of-pr b{font-size:24px;color:#fff;margin-left:6px}
+.of-kit .btn{width:100%;height:50px;font-size:16px;font-weight:800;background:var(--orange);color:#fff}
+.of-aviso{background:#FFF7D6;border:1px dashed #C99A06;color:#6B5200;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;margin-top:10px}
+.of-kit .of-aviso{background:rgba(255,215,0,.12);border-color:#E3B23C;color:#FFE7A3}
+.of-sheet h3{font-size:20px;letter-spacing:-.02em;line-height:1.2;margin:2px 4px 4px}
+.of-sheet .of-sub{font-size:14px;color:var(--muted);line-height:1.45;margin:0 4px 14px}
+.of-sheet .of-ok{display:inline-flex;align-items:center;gap:6px;background:var(--ok-l);color:var(--ok);font-weight:800;font-size:12.5px;border-radius:20px;padding:4px 10px;margin:0 4px 10px}
+.of-sheet .of-ok svg{width:14px;height:14px}
+.of-item{display:flex;gap:12px;align-items:flex-start;border:1.5px solid #F7C9A9;border-radius:14px;padding:12px;margin-bottom:10px;background:#FFFBF8}
+.of-item .ti{width:42px;height:42px;border-radius:12px;background:var(--orange-l);color:var(--orange-d);display:grid;place-items:center;flex:none}
+.of-item .ti svg{width:22px;height:22px}
+.of-item .tx{flex:1;min-width:0}
+.of-item .tx b{display:block;font-size:15.5px;line-height:1.25}
+.of-item .tx small{display:block;font-size:13.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+.of-item .btn{margin-top:10px;width:100%;height:46px;font-weight:800;white-space:normal}
+.of-item .pp{flex:none;font-size:12px;font-weight:800;color:var(--orange-d);background:var(--orange-l);border-radius:20px;padding:4px 9px}
+.of-fechar{display:block;width:100%;text-align:center;color:var(--muted);font-weight:600;font-size:14.5px;padding:14px 0 4px}
+.ed-voz{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px dashed #F2A36F;background:#FFF8F3;border-radius:13px;padding:11px 12px;margin-bottom:14px}
+.ed-voz .vi{width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;flex:none;position:relative}
+.ed-voz .vi>svg{width:20px;height:20px}
+.ed-voz .vi .lkb{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:var(--navy);display:grid;place-items:center;border:2px solid #fff}
+.ed-voz .vi .lkb svg{width:10px;height:10px}
+.ed-voz b{display:block;font-size:14.5px}
+.ed-voz small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.ed-voz .go{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--orange-d);white-space:nowrap}
+.previa-box{margin-top:18px;border:1px dashed #C99A06;background:#FFF7D6;border-radius:12px;padding:12px;font-size:13px;color:#6B5200;line-height:1.4}
+.previa-box .btn{width:100%;margin-top:8px;height:44px}
+.previa-tag{position:fixed;left:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:60;background:#FFD84D;color:#5A4500;font-size:10.5px;font-weight:800;border-radius:8px;padding:3px 7px;pointer-events:none;opacity:.9}
 </style>
 </head>
 <body>
@@ -606,6 +663,9 @@ body.hub .content{padding-bottom:28px}
     </div>
     <div class="login-foot">Problemas para entrar? Responde ao e-mail da compra.</div>
     <div class="login-emb hidden" id="loginEmb"></div>
+    <div class="previa-box hidden" id="previaBox"><b>Prévia local</b> (não aparece no site real). Entra sem e-mail para ver os dois casos:
+      <button class="btn btn-primary" onclick="previaEntrar(false)">Comprador só da app</button>
+      <button class="btn btn-ghost" style="background:#fff" onclick="previaEntrar(true)">Comprador com os 4 extras</button></div>
   </div>
 </section>
 
@@ -699,19 +759,32 @@ body.hub .content{padding-bottom:28px}
    Mais tarde: o backend devolve quais "unlocks" o email comprou.
    ========================================================= */
 const PRODUCTS = {
-  contratos:{nome:'Modelos de Contrato',curto:'Contrato pronto a assinar.',icon:'i-contract',preco:'9 €',
-    desc:'Contrato de empreitada e adenda de trabalhos a mais, preenchidos automaticamente com os dados do orçamento aceite.',
-    itens:['Contrato de empreitada pronto a assinar','Adenda para trabalhos a mais','Preenchido com os dados do cliente e da obra']},
-  medicao:{nome:'Auto de Medição',curto:'Cobra a obra por fases.',icon:'i-ruler',preco:'9 €',
-    desc:'Regista o que já foi feito e cobra a obra por fases, sem discussões com o cliente.',
-    itens:['Percentagem feita de cada trabalho','Calcula o valor a pagar em cada fase','PDF para o cliente assinar']},
-  calculadoras:{nome:'Calculadoras de Material',curto:'Quanto material comprar.',icon:'i-calc',preco:'12 €',
-    desc:'Quantas placas, sacos, latas ou caixas comprar, com margem de quebra.',
+  contratos:{nome:'Contrato Pronto',curto:'O cliente disse sim? Assina hoje, antes que mude de ideias.',icon:'i-contract',preco:'9 €',cta:'Quero fechar com contrato',
+    gancho:'Para o «sim» não virar «vou pensar»',
+    desc:'O orçamento aceite vira contrato de empreitada num toque: cliente, trabalhos, valor e prazo já preenchidos. Sem contrato, qualquer trabalho a mais é discussão. Com ele, cobras tudo.',
+    itens:['Contrato de empreitada preenchido com o orçamento','Adenda para cobrar os trabalhos a mais','PDF pronto a assinar e enviar pelo WhatsApp']},
+  medicao:{nome:'Cobrar por Fases',curto:'Recebe à medida que a obra avança. Não esperes pelo fim.',icon:'i-ruler',preco:'9 €',cta:'Quero cobrar por fases',
+    gancho:'Para não financiares a obra do cliente',
+    desc:'Marcas o que já está feito e a app diz quanto o cliente te deve agora. Sai um auto de medição em PDF para ele assinar. Acabam as discussões na hora de pagar.',
+    itens:['Percentagem feita de cada trabalho','Valor a receber em cada fase, calculado','PDF para o cliente assinar']},
+  calculadoras:{nome:'Calculadora de Material',curto:'Sabe ao saco quanto comprar. Sem idas extra à loja.',icon:'i-calc',preco:'12 €',cta:'Quero acertar no material',
+    gancho:'Para não perderes dinheiro no material',
+    desc:'Tinta, azulejo, cimento-cola, pladur e betão: metes as medidas e sabes logo quantas latas, sacos ou placas comprar, já com a quebra. Passa direto para o orçamento, para nunca te esqueceres de cobrar o material.',
     itens:['Tinta, azulejo, cimento-cola, pladur e betão','Margem de quebra à tua medida','Passa direto para o orçamento']},
-  voz:{nome:'Orçamento por Voz',curto:'Dita e o orçamento monta-se.',icon:'i-mic',preco:'12 €',
-    desc:'Dizes os trabalhos com o microfone do teclado e a aplicação monta as linhas do orçamento com os teus preços.',
+  voz:{nome:'Orçamento por Voz',curto:'Falas e o orçamento escreve-se sozinho. Envias ainda na obra.',icon:'i-mic',preco:'12 €',cta:'Quero fazer por voz',
+    gancho:'Para enviar antes da concorrência',
+    desc:'Dizes os trabalhos, a quantidade e o preço, e a app monta as linhas com os teus preços. O orçamento chega ao cliente antes de ele pedir a outro.',
     itens:['Dita trabalho, quantidade e preço','Sem preço? Usa o teu preço guardado','Revês e envias em segundos']},
 };
+/* ---------- KIT (os 4 extras num checkout só) ----------
+   url vazio = Kit DESLIGADO em produção (as ofertas mostram os extras soltos, que já têm checkout).
+   Em prévia local (localhost / IP da rede) o Kit aparece com aviso e não abre checkout.
+   Quando o produto existir na Hotmart: pôr url e hotmartId; a compra do Kit desbloqueia os 4. */
+const KIT={url:'https://pay.hotmart.com/O109028480Y?checkoutMode=10',hotmartId:'9306627',casa:/^kit fecha mais obras/i,nome:'Kit Fecha Mais Obras',preco:'19 €',cheio:'42 €'};
+const PREVIA=/^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+const EXTRAS=['contratos','voz','medicao','calculadoras']; // ordem de prioridade nas ofertas
+const falta=()=>EXTRAS.filter(id=>!S.unlocks.includes(id));
+const kitOn=()=>(!!KIT.url||PREVIA)&&falta().length>=2;
 
 /* ---------- Catálogo base por ofício (sem preços: cada um põe os seus) ---------- */
 const TRADES = {
@@ -804,7 +877,8 @@ const ACESSO={
   }
 };
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function chavesDe(p){const out=[];(p||[]).forEach(nome=>{const n=String(nome).toLowerCase().trim();for(const [k,m] of Object.entries(ACESSO.produtos)){if(out.includes(k))continue;if(n===k||n===m.hotmartId||m.casa.test(n))out.push(k)}});return out}
+function chavesDe(p){const out=[];(p||[]).forEach(nome=>{const n=String(nome).toLowerCase().trim();for(const [k,m] of Object.entries(ACESSO.produtos)){if(out.includes(k))continue;if(n===k||n===m.hotmartId||m.casa.test(n))out.push(k)}
+    if(n==='kit'||(KIT.hotmartId&&n===KIT.hotmartId)||KIT.casa.test(n))['contratos','calculadoras','medicao','voz'].forEach(k=>{if(!out.includes(k))out.push(k)})});return out}
 function compraPendente(){try{return Date.now()-Number(localStorage.getItem('onh_compra')||0)<3*3600e3}catch(e){return false}}
 // -> {ok, unlocks, estado:'ok'|'nao_achei'|'reembolsado'|'rede'|'formato'}
 async function validarCompra(email,novo){
@@ -837,6 +911,7 @@ async function doLogin(){
 // Reverifica ao abrir e ao voltar à app (apanha extras comprados e reembolsos). Sem rede, vale N dias.
 async function reverificar(){
   if(!S.user) return;
+  if(PREVIA&&S.user.previa) return; // prévia local: sem chamar o painel
   const r=await validarCompra(S.user.email,compraPendente());
   if(r.ok){const mud=r.unlocks.join()!==S.unlocks.join();S.unlocks=r.unlocks;S.user.verificado=Date.now();save();if(mud){render();toast('Extras atualizados')}return}
   if(r.estado==='rede'){if(Date.now()-(S.user.verificado||0)>ACESSO.diasOffline*864e5){S.user=null;save();boot()}return}
@@ -854,7 +929,7 @@ const NAV=[
   {id:'orcamentos',t:'Orçamentos',i:'i-doc'},
   {id:'clientes',t:'Clientes',i:'i-users'},
   {id:'catalogo',t:'Os meus preços',i:'i-tag'},
-  {sec:'Ferramentas extra'},
+  {sec:'Fecha mais obras'},
   {id:'contratos',lock:true},{id:'medicao',lock:true},{id:'calculadoras',lock:true},{id:'voz',lock:true},
   {sec:'Conta'},
   {id:'empresa',t:'A minha empresa',i:'i-gear'},
@@ -891,7 +966,7 @@ function openSheet(){
   const ex=['contratos','medicao','calculadoras','voz'].map(id=>{const p=PRODUCTS[id];return it(id,p.nome,p.icon,S.unlocks.includes(id)?'':p.preco)}).join('');
   $('modalRoot').innerHTML=`<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet"><div class="grab"></div>
     ${it('menu','Menu inicial','i-grid')}${it('clientes','Clientes','i-users')}${it('empresa','A minha empresa','i-gear')}<a onclick="closeSheet();startOnb(4)"><span class="si"><svg><use href="#i-eye"/></svg></span>Como funciona</a>
-    <div class="sec">Ferramentas extra</div>${ex}
+    <div class="sec">Fecha mais obras</div>${ex}
     <div class="sec">Conta</div>${Instalar.pode()?it('instalar','Instalar no telemóvel','i-phone'):''}<a onclick="logout()"><span class="si"><svg><use href="#i-out"/></svg></span>Sair<span style="margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:500">${esc(S.user?.email)}</span></a>
   </div></div>`;
 }
@@ -919,23 +994,18 @@ const totalsOf=o=>{
 /* ---------- MENU INICIAL (HUB) ----------
    Primeira tela ao abrir a app: o acesso principal em 1 toque e, logo a seguir, a vitrine dos 4 extras
    (bloqueados com preço, ou ativos com «Abrir»). O painel operacional passa a chamar-se «Início». */
-const HUB_TXT={
-  contratos:'Contrato de empreitada pronto a assinar, com os dados do orçamento.',
-  medicao:'Cobra a obra por fases, com auto de medição em PDF para o cliente assinar.',
-  calculadoras:'Quanto material comprar: tinta, azulejo, cimento-cola, pladur e betão.',
-  voz:'Dita os trabalhos e o orçamento monta-se sozinho, com os teus preços.'
-};
+const HUB_TXT={}; // textos agora vêm de PRODUCTS.curto e PRODUCTS.gancho
 function vMenu(v){
   $('pageTitle').textContent='Menu';
   const nome=S.empresa.nome?S.empresa.nome.trim().split(' ')[0]:'';
   const abertos=S.orcamentos.filter(o=>o.status==='sent').length;
   const tool=([id,p])=>{
     const on=S.unlocks.includes(id);
-    return `<div class="card hub-tool ${on?'on':''}">
+    return `<div class="card hub-tool ${on?'on':'lk'}">
       <div class="ht-top" onclick="go('${id}')"><span class="ti"><svg><use href="#${p.icon}"/></svg></span>
-        <div class="ht-txt"><div class="tn">${p.nome}</div><div class="td">${HUB_TXT[id]||p.curto}</div></div>
+        <div class="ht-txt"><div class="tn">${p.nome}</div><div class="td">${p.curto}</div>${on?'':`<div class="tq">${p.gancho}</div>`}</div>
         ${on?`<span class="ht-st ok"><svg><use href="#i-check"/></svg>Ativo</span>`:`<span class="ht-st lk"><svg><use href="#i-lock"/></svg>${p.preco}</span>`}</div>
-      ${on?`<button class="btn btn-open" onclick="go('${id}')">Abrir</button>`:`<button class="btn btn-unlock" onclick="comprar('${id}')"><svg><use href="#i-lock"/></svg>Desbloquear</button>`}
+      ${on?`<button class="btn btn-open" onclick="go('${id}')">Abrir</button>`:`<button class="btn btn-unlock" onclick="comprar('${id}','menu')"><svg><use href="#i-lock"/></svg>${p.cta}</button>`}
     </div>`;
   };
   v.innerHTML=`<div class="hub-wrap">
@@ -945,9 +1015,11 @@ function vMenu(v){
       <p>${abertos?`Tens ${abertos} orçamento${abertos>1?'s':''} em aberto. `:''}Faz o orçamento na obra, gera o PDF e envia pelo WhatsApp.</p>
       <button class="btn btn-primary" onclick="go('inicio')">Abrir Orçamento na Hora<svg><use href="#i-forward"/></svg></button>
     </div>
+    ${falta().length?`<div class="hub-sec of"><h3>Fecha mais obras</h3><span>Falta-te ${falta().length} de 4</span></div>
+    <div class="of-intro">O orçamento faz o cliente dizer sim. Isto faz-te fechar, cobrar e receber.</div>
+    ${kitOn()?kitCard('menu'):''}`:`<div class="hub-sec"><h3>As tuas ferramentas</h3><span>Tudo desbloqueado</span></div>`}
+    <div class="hub-tools">${EXTRAS.map(id=>[id,PRODUCTS[id]]).sort((a,b)=>S.unlocks.includes(a[0])-S.unlocks.includes(b[0])).map(tool).join('')}</div>
     ${Instalar.faixa()?`<div class="hub-inst">${Instalar.faixa()}</div>`:''}
-    <div class="hub-sec"><h3>Ferramentas extra</h3><span>Pagamento único</span></div>
-    <div class="hub-tools">${Object.entries(PRODUCTS).map(tool).join('')}</div>
   </div>`;
 }
 function vInicio(v){
@@ -959,6 +1031,7 @@ function vInicio(v){
   v.innerHTML=`
   <div class="hero"><div><h3>Olá${nome}</h3><p>Faz o orçamento na obra, gera o PDF e envia pelo WhatsApp antes de ligar a carrinha.</p></div>
     <button class="btn btn-primary" onclick="go('novo')"><svg><use href="#i-plus"/></svg>Novo orçamento</button></div>
+  ${faixaOferta()}
   ${!S.empresa.nome?`<div class="card" style="padding:16px 18px;margin-bottom:20px;display:flex;gap:14px;align-items:center;border-color:#F7C9A9;background:#FFF8F3">
      <div class="step">!</div><div style="flex:1"><b>Preenche os dados da tua empresa</b><div class="hint" style="margin:2px 0 0">Nome, NIF e contacto aparecem no topo de cada orçamento.</div></div>
      <button class="btn btn-sm btn-dark" onclick="go('empresa')">Preencher</button></div>`:''}
@@ -975,7 +1048,7 @@ function vInicio(v){
     <div class="card stat"><div class="k">Orçamentos</div><div class="v">${os.length}</div></div>
     <div class="card stat"><div class="k">Taxa de aceitação</div><div class="v">${decid?Math.round(ac/decid*100)+'%':'—'}</div></div>
   </div>
-  <button class="card hub-link" onclick="go('menu')"><span class="hl-i"><svg><use href="#i-grid"/></svg></span><span class="hl-t"><b>Ferramentas extra</b><small>Contratos, medição, calculadoras e voz</small></span><svg class="hl-c"><use href="#i-forward"/></svg></button>
+  ${falta().length?'':`<button class="card hub-link" onclick="go('menu')"><span class="hl-i"><svg><use href="#i-grid"/></svg></span><span class="hl-t"><b>As tuas ferramentas</b><small>Contrato, cobrar por fases, material e voz</small></span><svg class="hl-c"><use href="#i-forward"/></svg></button>`}
   <div class="card"><div class="card-h"><h3>${P.all?'Últimos orçamentos':'Orçamentos do mês'}</h3><button class="btn btn-sm btn-ghost" onclick="go('orcamentos')">Ver todos</button></div>
   ${!os.length&&S.orcamentos.length?`<div class="empty">Sem orçamentos em ${P.all?'nenhum mês':perLabel(P).toLowerCase()}.</div>`:listHtml(os.slice().sort((a,b)=>b.data-a.data).slice(0,5))}</div>`;
 }
@@ -1025,6 +1098,7 @@ function vEditor(v){
 
   <div class="card"><div class="card-h"><span class="step">2</span><h3>Trabalhos e materiais</h3></div>
   <div class="card-b">
+    ${edVoz()}
     <div class="field" style="margin-bottom:12px"><label>Ofícios desta obra <span style="font-weight:500">(toca para juntar vários)</span></label>
       <div class="chips">${dTradeChips()}</div></div>
     <div class="items-head"><div>Descrição</div><div>Qtd.</div><div>Unid.</div><div>Preço unit.</div><div style="text-align:right">Total</div><div></div></div>
@@ -1168,7 +1242,8 @@ function openPreview(id){
 }
 function fitDoc(){const w=$('docScale');if(!w)return;const avail=w.parentElement.clientWidth-24;const s=Math.min(1,avail/794);w.style.transform=`scale(${s})`;w.style.transformOrigin='top left';w.style.width='794px';w.style.height=(w.firstElementChild.offsetHeight*s)+'px'}
 window.addEventListener('resize',fitDoc);
-function setStatus(id,st){const o=S.orcamentos.find(x=>x.id===id);o.status=o.status===st?'sent':st;if(D&&D.id===id)D.status=o.status;save();openPreview(id);toast(o.status==='ok'?'Marcado como aceite':o.status==='no'?'Marcado como recusado':'Estado limpo')}
+function setStatus(id,st){const o=S.orcamentos.find(x=>x.id===id);o.status=o.status===st?'sent':st;if(D&&D.id===id)D.status=o.status;save();openPreview(id);toast(o.status==='ok'?'Marcado como aceite':o.status==='no'?'Marcado como recusado':'Estado limpo');
+  if(o.status==='ok')setTimeout(()=>ofertaAceite(id),700)}
 function closeModal(){$('modalRoot').innerHTML='';render()}
 /* O PDF e desenhado DENTRO da pagina: o Safari do iPhone devolve branco se o elemento estiver solto. */
 async function pdfDeHtml(html,nome){
@@ -1201,11 +1276,12 @@ async function enviarWA(id){
   // No telemóvel: partilha o PDF diretamente (Web Share API)
   if(window.html2pdf&&navigator.canShare){
     try{const c=prepararPdf(o);if(!c.b)toast('A preparar o PDF…');const b=c.b||await c.p;const f=new File([b],o.numero+'.pdf',{type:'application/pdf'});
-      if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});return}}catch(e){if(e.name==='AbortError')return}
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});setTimeout(()=>ofertaEnviado(),600);return}}catch(e){if(e.name==='AbortError')return}
   }
   const tel=(o.cliente.tel||'').replace(/\D/g,''); const n=tel.length===9?'351'+tel:tel;
   window.open(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`,'_blank');
   baixarPDF(id);
+  setTimeout(()=>ofertaEnviado(),1200);
 }
 
 /* ---------- CLIENTES / CATÁLOGO / EMPRESA ---------- */
@@ -1264,12 +1340,13 @@ function vLocked(v,id){
   const p=PRODUCTS[id]; $('pageTitle').textContent=p.nome;
   v.innerHTML=`<div class="card locked">
     <div class="ic"><svg><use href="#i-lock"/></svg></div>
-    <h3>${p.nome}</h3><p>${p.desc}</p>
+    <h3>${p.nome}</h3><p><b style="color:var(--text)">${p.gancho}.</b> ${p.desc}</p>
     <ul>${p.itens.map(i=>`<li><svg><use href="#i-check"/></svg>${i}</li>`).join('')}</ul>
-    <div><button class="btn btn-primary" style="height:50px;padding:0 28px" onclick="comprar('${id}')">Desbloquear por ${p.preco}</button></div>
-    <div class="price">Pagamento único · acesso para sempre</div></div>`;
+    <div><button class="btn btn-primary" style="height:52px;padding:0 24px;font-weight:800;white-space:normal" onclick="comprar('${id}','bloqueado')">${p.cta} · ${p.preco}</button></div>
+    <div class="price">Pagamento único · fica teu para sempre</div></div>
+    ${kitOn()?`<div style="max-width:520px;margin:0 auto">${kitCard('bloqueado')}</div>`:''}`;
 }
-function comprar(id){
+function comprar(id,origem){
   const u=CHECKOUT[id];
   if(!u){toast('Pagamento ainda não disponível. Tenta mais tarde.');return}
   try{localStorage.setItem('onh_compra',String(Date.now()))}catch(e){}
@@ -1277,6 +1354,88 @@ function comprar(id){
 }
 
 
+
+/* =========================================================
+   OFERTAS NO MOMENTO CERTO (17/12)
+   Nunca mostram o que a pessoa já tem. As automáticas (depois de enviar e ao marcar aceite)
+   respeitam um intervalo, guardado em chaves próprias (onh_of_*), sem tocar em onh_v1.
+   ========================================================= */
+const OF_INTERVALO={enviado:3*864e5,aceite:864e5,faixa:864e5};
+function ofPode(k){try{return Date.now()-Number(localStorage.getItem('onh_of_'+k)||0)>OF_INTERVALO[k]}catch(e){return true}}
+function ofMarca(k){try{localStorage.setItem('onh_of_'+k,String(Date.now()))}catch(e){}}
+function comprarKit(origem){
+  if(!KIT.url){ofAvisoKit();return}
+  try{localStorage.setItem('onh_compra',String(Date.now()))}catch(e){}
+  window.open(KIT.url+(KIT.url.includes('?')?'&':'?')+'email='+encodeURIComponent(S.user?.email||''),'_blank');
+}
+function ofAvisoKit(){
+  ofSheet(`<h3>Prévia do Kit</h3><p class="of-sub">O checkout do ${KIT.nome} ainda vai ser criado na Hotmart. Nesta prévia o botão não abre pagamento.</p>
+    <div class="of-aviso">Quando o produto existir, basta pôr o link em KIT.url e o Kit passa a abrir o checkout com o e-mail já preenchido.</div>`);
+}
+function kitCard(origem){
+  const ok=id=>`<li><svg><use href="#i-check"/></svg><span><b>${PRODUCTS[id].nome}</b>: ${PRODUCTS[id].gancho.toLowerCase()}</span></li>`;
+  return `<div class="of-kit"><span class="of-tag">Oferta especial</span>
+    <h4>${KIT.nome}</h4>
+    <ul>${EXTRAS.map(ok).join('')}</ul>
+    <div class="of-pr">Preço de lançamento: <s>${KIT.cheio}</s><b>${KIT.preco}</b></div>
+    <button class="btn" onclick="comprarKit('${origem}')">Quero o kit completo</button>
+    ${KIT.url?'':`<div class="of-aviso">Prévia local: o checkout do Kit ainda vai ser criado na Hotmart.</div>`}</div>`;
+}
+function ofItem(id,origem){const p=PRODUCTS[id];
+  return `<div class="of-item"><span class="ti"><svg><use href="#${p.icon}"/></svg></span><div class="tx"><b>${p.nome}</b><small>${p.curto}</small>
+    <button class="btn btn-primary" onclick="comprar('${id}','${origem}')">${p.cta}</button></div><span class="pp">${p.preco}</span></div>`}
+function ofSheet(html){
+  ofFechar();
+  $('modalRoot').insertAdjacentHTML('beforeend',`<div class="sheet-bg of-bg" onclick="if(event.target===this)ofFechar()"><div class="sheet of-sheet"><div class="grab"></div>${html}<button class="of-fechar" onclick="ofFechar()">Agora não</button></div></div>`);
+}
+function ofFechar(){document.querySelectorAll('.of-bg').forEach(e=>e.remove())}
+function ofertaEnviado(force){
+  const f=falta();if(!f.length)return;
+  if(!force&&!ofPode('enviado'))return;ofMarca('enviado');
+  const corpo=kitOn()?kitCard('enviado'):f.slice(0,2).map(id=>ofItem(id,'enviado')).join('');
+  ofSheet(`<span class="of-ok"><svg><use href="#i-check"/></svg>Orçamento enviado</span>
+    <h3>Agora faz o cliente dizer sim, e assinar.</h3>
+    <p class="of-sub">Quem envia rápido e chega com contrato fecha mais obras. Junta isto ao teu orçamento:</p>${corpo}`);
+}
+function ofertaAceite(id,force){
+  if(S.unlocks.includes('contratos')){ // já tem: atalho útil, não é oferta
+    if(!force&&!ofPode('aceite'))return;ofMarca('aceite');
+    ofSheet(`<span class="of-ok"><svg><use href="#i-check"/></svg>Obra fechada</span><h3>Faz já o contrato desta obra.</h3>
+      <p class="of-sub">Os dados deste orçamento já entram no contrato.</p>
+      <button class="btn btn-primary" style="width:100%;height:50px;font-weight:800" onclick="ofFechar();$('modalRoot').innerHTML='';window._ct=null;go('contratos');ctPick('${sid(id)}')">Fazer contrato agora</button>`);return}
+  if(!force&&!ofPode('aceite'))return;ofMarca('aceite');
+  ofSheet(`<span class="of-ok"><svg><use href="#i-check"/></svg>Obra fechada</span>
+    <h3>Agora põe o «sim» por escrito, hoje.</h3>
+    <p class="of-sub">Faz já o contrato com os dados deste orçamento: cliente, trabalhos, valor e prazo preenchidos num toque.</p>
+    ${ofItem('contratos','aceite')}${kitOn()?kitCard('aceite'):''}`);
+}
+function ofertaVoz(){
+  ofSheet(`<h3>Fala e o orçamento escreve-se sozinho.</h3><p class="of-sub">Dizes «reboco 20 metros a 15 euros, pintura de tetos 40 metros» e as linhas aparecem com os teus preços. Envias ainda na obra.</p>
+    ${ofItem('voz','editor')}${kitOn()?kitCard('editor'):''}`);
+}
+function edVoz(){
+  const on=S.unlocks.includes('voz');
+  return `<button class="ed-voz" onclick="${on?"go('voz')":'ofertaVoz()'}"><span class="vi"><svg><use href="#i-mic"/></svg>${on?'':'<span class="lkb"><svg><use href="#i-lock"/></svg></span>'}</span>
+    <span><b>Ditar por voz</b><small>${on?'Fala os trabalhos e o orçamento monta-se':'Fala e as linhas aparecem sozinhas'}</small></span><span class="go">${on?'Abrir':'Ver'}</span></button>`;
+}
+function faixaOferta(){
+  const f=falta();if(!f.length)return '';
+  if(!ofPode('faixa'))return ''; // fechada há menos de 24 h
+  const x=`<span class="of-x" onclick="event.stopPropagation();ofMarca('faixa');render()" aria-label="Fechar"><svg><use href="#i-x"/></svg></span>`;
+  if(kitOn()) return `<div class="of-faixa" onclick="go('menu')">${x}<span class="of-tag">Oferta especial</span>
+    <h4>Fecha mais obras com o mesmo orçamento</h4>
+    <p>Contrato, voz, cobrar por fases e material. Os 4 por <span class="of-preco"><s>${KIT.cheio}</s><b>${KIT.preco}</b></span></p>
+    <span class="of-cta">Ver o kit<svg><use href="#i-forward"/></svg></span></div>`;
+  const id=f[0],p=PRODUCTS[id];
+  return `<div class="of-faixa" onclick="go('${id}')">${x}<span class="of-tag">Falta-te ${f.length} de 4</span>
+    <h4>${p.gancho}</h4><p>${p.curto}</p><span class="of-cta">${p.cta}<svg><use href="#i-forward"/></svg></span></div>`;
+}
+/* Prévia local: entrar sem chamar o painel (só em localhost / IP da rede) */
+function previaEntrar(tudo){
+  if(!PREVIA)return;
+  S.user={email:tudo?'previa.4extras@exemplo.pt':'previa.front@exemplo.pt',verificado:Date.now(),previa:true};
+  S.unlocks=tudo?['contratos','calculadoras','medicao','voz']:[];save();boot();
+}
 /* =========================================================
    MÓDULOS (bump / upsell) — tudo corre no telemóvel, sem custos
    ========================================================= */
@@ -1937,6 +2096,7 @@ Instalar.init();
 
 function boot(){
   const logged=!!S.user;
+  if(PREVIA){$('previaBox')?.classList.remove('hidden');if(!$('previaTag'))document.body.insertAdjacentHTML('beforeend','<div class="previa-tag" id="previaTag">PRÉVIA LOCAL</div>')}
   $('login').classList.toggle('hidden',logged);$('app').classList.toggle('hidden',!logged);
   if(logged){render(); if(!S.empresa.onboarded) startOnb();}
 }
